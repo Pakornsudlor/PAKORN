@@ -96,6 +96,13 @@ h2 .ic { color: var(--accent); }
 .balance span { color: var(--muted); font-size: .82rem; }
 .balance strong { font-family: var(--font-num); font-size: 1.9rem; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .balance.neg strong { color: var(--expense); }
+.carry { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); font-size: .84rem; color: var(--s7); }
+.carry span { display: inline-flex; align-items: center; gap: 6px; }
+.carry b { font-family: var(--font-num); font-weight: 600; font-variant-numeric: tabular-nums; }
+.carry.off { color: var(--muted); text-decoration: line-through; }
+.carry-note { margin: 4px 0 0; font-size: .78rem; color: var(--muted); }
+.carry-toggle { display: inline-flex; align-items: center; gap: 6px; font-size: .82rem; color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px 4px 8px; cursor: pointer; }
+.carry-toggle input { width: 16px; height: 16px; accent-color: var(--accent); margin: 0; padding: 0; }
 .summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .tile { border-radius: 18px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; border: 1px solid transparent; }
 .tile span { font-size: .8rem; display: flex; align-items: center; gap: 4px; }
@@ -328,8 +335,15 @@ details.filters[open] summary::after { content: "ซ่อน ▴"; }
   <div class="pane" data-pane="home">
     <p class="scope" id="scopeLine"></p>
     <section class="panel" aria-label="สรุปตามตัวกรอง">
-      <h2><svg class="ic" aria-hidden="true"><use href="#i-pie_chart"></use></svg>สรุปประจำเดือน</h2>
-      <div class="balance" id="balTile"><span>ยอดคงเหลือ (บาท)</span><strong id="sumBalance">0.00</strong></div>
+      <div class="panel-head">
+        <h2><svg class="ic" aria-hidden="true"><use href="#i-pie_chart"></use></svg>สรุปประจำเดือน</h2>
+        <label class="carry-toggle"><input type="checkbox" id="carryToggle" checked>รวมยอดยกมา</label>
+      </div>
+      <div class="balance" id="balTile">
+        <span>ยอดคงเหลือ (บาท)</span><strong id="sumBalance">0.00</strong>
+        <div class="carry" id="carryLine"><span><svg class="ic" aria-hidden="true"><use href="#i-history"></use></svg>ยอดยกมาจากเดือนก่อน</span><b id="carryVal">0.00</b></div>
+        <p class="carry-note" id="carryNote" hidden></p>
+      </div>
       <div class="summary">
         <div class="tile income"><span><svg class="ic" aria-hidden="true"><use href="#i-trending_up"></use></svg>รายรับ</span><strong id="sumIncome">0.00</strong></div>
         <div class="tile expense"><span><svg class="ic" aria-hidden="true"><use href="#i-trending_down"></use></svg>รายจ่าย</span><strong id="sumExpense">0.00</strong></div>
@@ -778,11 +792,18 @@ details.filters[open] summary::after { content: "ซ่อน ▴"; }
     for (const t of shown) t.type === 'income' ? (income += t.amount) : (expense += t.amount);
     $('sumIncome').textContent = fmt.format(income);
     $('sumExpense').textContent = fmt.format(expense);
-    const bal = income - expense;
+    const others = [f.q, f.type !== 'all', f.min !== null || f.max !== null, catSel.size > 0].filter(Boolean).length;
+    // carry-over: everything received minus everything spent before this period starts
+    const start = range ? f.from : currentMonth + '-01';
+    const carry = start ? transactions.reduce((a, t) => a + (t.date < start ? (t.type === 'income' ? t.amount : -t.amount) : 0), 0) : 0;
+    const useCarry = $('carryToggle').checked && !others && !!start;
+    const bal = income - expense + (useCarry ? carry : 0);
     $('sumBalance').textContent = fmt.format(bal);
     $('balTile').classList.toggle('neg', bal < 0);
-
-    const others = [f.q, f.type !== 'all', f.min !== null || f.max !== null, catSel.size > 0].filter(Boolean).length;
+    $('carryVal').textContent = (carry > 0 ? '+' : '') + fmt.format(carry);
+    $('carryLine').classList.toggle('off', !useCarry);
+    $('carryNote').hidden = !(others && $('carryToggle').checked);
+    $('carryNote').textContent = 'ไม่รวมยอดยกมาขณะใช้ตัวกรอง เพราะยอดยกมาคิดจากทุกรายการ';
     const active = others + (range ? 1 : 0);
     $('filterBadge').hidden = !active;
     $('filterBadge').textContent = `${active} อย่าง`;
@@ -1427,6 +1448,8 @@ details.filters[open] summary::after { content: "ซ่อน ▴"; }
   } catch { /* start with no filters */ }
 
   $('monthPicker').addEventListener('click', (e) => { try { e.target.showPicker(); } catch { /* the native tap still opens it */ } });
+  try { $('carryToggle').checked = localStorage.getItem('pakorn-carry') !== 'off'; } catch { /* default on */ }
+  $('carryToggle').onchange = () => { try { localStorage.setItem('pakorn-carry', $('carryToggle').checked ? 'on' : 'off'); } catch { /* optional */ } render(); };
   const goMonth = (ym) => { currentMonth = ym; $('fFrom').value = ''; $('fTo').value = ''; if (!editingId) resetForm(); render(); };
   $('prevMonth').onclick = () => goMonth(shiftMonth(currentMonth, -1));
   $('nextMonth').onclick = () => goMonth(shiftMonth(currentMonth, 1));
