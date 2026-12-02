@@ -1,95 +1,163 @@
 <title>รายรับรายจ่าย Pakorn</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap">
 <style>
-/* Layout: one narrow ledger column — month totals, entry form, category bars, then the day-by-day list */
+/* Layout: phone-first money app — green header, month bar, rounded cards in four tabs, bottom tab bar, floating add button */
 :root {
-  --bg: #f3f5f4;
+  --bg: #f6f8f7;
   --surface: #ffffff;
-  --text: #18201d;
-  --muted: #64706b;
-  --border: #dde3e0;
-  --income: #12784a;
-  --expense: #b8352b;
-  --accent: #1f6b5c;
+  --soft: #f3f6f5;
+  --text: #17211d;
+  --muted: #66736d;
+  --border: #e3e9e6;
+  --income: #0f8a55;
+  --expense: #d23b4b;
+  --income-bg: #ecfaf3;
+  --expense-bg: #fff1f2;
+  --accent: #0f7a5c;
+  --accent-soft: #e5f4ee;
+  --hero-1: #12866a;
+  --hero-2: #0b5c48;
   --bar: #e2918a;
   --bar-inc: #7fc6a3;
-  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647; --s-rest: #a8aeab;
-  --font-body: "IBM Plex Sans Thai", system-ui, sans-serif;
-  --font-num: "IBM Plex Mono", ui-monospace, monospace;
+  --shadow: 0 1px 2px rgba(16, 40, 30, .05), 0 4px 16px rgba(16, 40, 30, .06);
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647; --s-rest: #8e9994;
+  --font-body: "Prompt", "IBM Plex Sans Thai", system-ui, sans-serif;
+  --font-num: "Prompt", system-ui, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #121715; --surface: #1b2220; --text: #e6ebe9; --muted: #96a29d; --border: #2c3532;
-    --income: #4fc48d; --expense: #f07a70; --accent: #5cc0a8; --bar: #a9534b; --bar-inc: #3b8c66; --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263; --s-rest: #6b7370; color-scheme: dark;
+    --bg: #0f1412; --surface: #182019; --soft: #1e2823; --text: #e7ede9; --muted: #98a69f; --border: #2a3530;
+    --income: #4fc48d; --expense: #f37a82; --income-bg: #15281f; --expense-bg: #2c1a1d; --accent: #5cc0a8; --accent-soft: #173029;
+    --hero-1: #0f6b55; --hero-2: #0a463a; --bar: #a9534b; --bar-inc: #3b8c66; --shadow: 0 1px 2px rgba(0,0,0,.3);
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263; --s-rest: #6b7370; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #121715; --surface: #1b2220; --text: #e6ebe9; --muted: #96a29d; --border: #2c3532;
-  --income: #4fc48d; --expense: #f07a70; --accent: #5cc0a8; --bar: #a9534b; --bar-inc: #3b8c66; --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263; --s-rest: #6b7370; color-scheme: dark;
+  --bg: #0f1412; --surface: #182019; --soft: #1e2823; --text: #e7ede9; --muted: #98a69f; --border: #2a3530;
+  --income: #4fc48d; --expense: #f37a82; --income-bg: #15281f; --expense-bg: #2c1a1d; --accent: #5cc0a8; --accent-soft: #173029;
+  --hero-1: #0f6b55; --hero-2: #0a463a; --bar: #a9534b; --bar-inc: #3b8c66; --shadow: 0 1px 2px rgba(0,0,0,.3);
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263; --s-rest: #6b7370; color-scheme: dark;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body {
-  background: var(--bg); color: var(--text);
-  font-family: var(--font-body); font-size: 15px; line-height: 1.55;
-}
-.wrap {
-  max-width: 720px; margin: 0 auto;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 20px 48px;
-  display: flex; flex-direction: column; gap: 16px;
-}
-.top { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
-h1 { margin: 0; font-size: 1.35rem; font-weight: 600; text-wrap: balance; }
-h2 { margin: 0; font-size: 1rem; font-weight: 600; }
-.status { font-size: .8rem; color: var(--muted); }
-.today { font-size: .95rem; font-weight: 500; color: var(--accent); }
-.today div { color: var(--muted); font-weight: 400; font-size: .85rem; }
-.month-nav { display: flex; gap: 6px; align-items: center; }
-input, select, button {
-  font: inherit; color: var(--text); background: var(--surface);
-  border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; min-width: 0;
-}
+body { background: var(--bg); color: var(--text); font-family: var(--font-body); font-size: 15px; line-height: 1.55; -webkit-tap-highlight-color: transparent; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+.ic { width: 1.15em; height: 1.15em; fill: currentColor; flex: none; vertical-align: -0.2em; }
+.gutter { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.inner { max-width: 720px; margin: 0 auto; }
+
+/* header */
+.hero { background: linear-gradient(135deg, var(--hero-1), var(--hero-2)); color: #fff;
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: calc(env(safe-area-inset-top, 0px) + 16px); padding-bottom: 18px; }
+.hero-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand .logo { width: 36px; height: 36px; border-radius: 12px; background: rgba(255,255,255,.16); display: grid; place-items: center; }
+.brand .logo .ic { width: 20px; height: 20px; }
+h1 { margin: 0; font-size: 1.2rem; font-weight: 600; letter-spacing: .01em; }
+.status { font-size: .74rem; background: rgba(255,255,255,.14); padding: 4px 10px; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px; max-width: 60%; }
+.status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #ffd75e; flex: none; }
+.today { margin-top: 12px; font-size: 1.05rem; font-weight: 600; }
+.today div { font-weight: 400; font-size: .9rem; opacity: .92; margin-top: 2px; }
+
+/* month bar */
+.monthbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--border); padding-block: 8px; }
+.month-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.month-nav button { width: 40px; height: 40px; border-radius: 12px; border: 0; background: var(--soft); display: grid; place-items: center; color: var(--text); padding: 0; }
+.month-pick { position: relative; flex: 1; max-width: 240px; text-align: center; font-weight: 600; font-size: 1.02rem; padding: 8px; border-radius: 12px; cursor: pointer; }
+.month-pick:hover { background: var(--soft); }
+.month-pick input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
+
+main.inner { padding-block: 16px calc(110px + env(safe-area-inset-bottom, 0px)); }
+.pane { display: flex; flex-direction: column; gap: 16px; }
+
+/* controls */
+input, select, button, textarea { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 9px 12px; min-width: 0; }
+input:focus, select:focus, textarea:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
 button { cursor: pointer; }
 button:hover, .file-btn:hover { border-color: var(--accent); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-button.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); font-weight: 500; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 500; }
 button.danger { border-color: var(--expense); color: var(--expense); }
+@media (max-width: 640px) { input, select, textarea { font-size: 16px; } }
 
-.summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.tile { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.tile span { color: var(--muted); font-size: .8rem; letter-spacing: .02em; }
-.tile strong { font-family: var(--font-num); font-size: 1.15rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.tile.income strong { color: var(--income); }
-.tile.expense strong { color: var(--expense); }
-.tile.neg strong { color: var(--expense); }
+/* cards */
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 14px; box-shadow: var(--shadow); }
+h2 { margin: 0; font-size: 1rem; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+h2 .ic { color: var(--accent); }
+.panel-head, .list-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pill-btn, .panel-head button { border: 0; background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 6px 12px; font-size: .82rem; font-weight: 500; display: inline-flex; align-items: center; gap: 4px; }
+.head-hint, .list-count { color: var(--muted); font-size: .78rem; }
+.scope { margin: 0 4px -8px; font-size: .82rem; color: var(--muted); }
 
-.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-.type-toggle { display: flex; gap: 6px; }
-.type-toggle label { flex: 1; text-align: center; border: 1px solid var(--border); border-radius: 8px; padding: 8px; cursor: pointer; }
-.type-toggle input { position: absolute; opacity: 0; pointer-events: none; }
-.type-toggle label:has(input[value="expense"]:checked) { border-color: var(--expense); color: var(--expense); font-weight: 600; }
-.type-toggle label:has(input[value="income"]:checked) { border-color: var(--income); color: var(--income); font-weight: 600; }
-.type-toggle label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
-.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.grid label { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; color: var(--muted); min-width: 0; }
-.grid input, .grid select { width: 100%; }
-.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+/* summary */
+.balance { background: var(--soft); border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; }
+.balance span { color: var(--muted); font-size: .82rem; }
+.balance strong { font-family: var(--font-num); font-size: 1.9rem; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.balance.neg strong { color: var(--expense); }
+.summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.tile { border-radius: 18px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; border: 1px solid transparent; }
+.tile span { font-size: .8rem; display: flex; align-items: center; gap: 4px; }
+.tile strong { font-family: var(--font-num); font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.tile.income { background: var(--income-bg); color: var(--income); border-color: color-mix(in srgb, var(--income) 18%, transparent); }
+.tile.expense { background: var(--expense-bg); color: var(--expense); border-color: color-mix(in srgb, var(--expense) 18%, transparent); }
 
-.breakdown { display: flex; flex-direction: column; gap: 6px; }
-.brow { display: grid; grid-template-columns: 124px minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: .9rem; }
-.track { background: var(--bg); border-radius: 4px; height: 10px; overflow: hidden; }
-.fill { background: var(--bar); height: 100%; }
-.val { font-family: var(--font-num); font-size: .85rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* quick entry */
+.quick-row { display: flex; gap: 8px; }
+.quick-row input { flex: 1; border-radius: 16px; padding: 12px 14px; background: var(--soft); border-color: transparent; }
+.icon-btn { width: 48px; height: 48px; border-radius: 16px; display: inline-grid; place-items: center; padding: 0; border: 0; background: var(--soft); color: var(--text); flex: none; cursor: pointer; }
+.icon-btn .ic { width: 22px; height: 22px; }
+.icon-btn.cam { background: var(--accent-soft); color: var(--accent); }
+.icon-btn.go { background: var(--accent); color: #fff; }
+.icon-btn.listening { background: var(--expense-bg); color: var(--expense); box-shadow: 0 0 0 0 color-mix(in srgb, var(--expense) 60%, transparent); animation: ring 1.5s infinite; }
+@keyframes ring { 70% { box-shadow: 0 0 0 12px transparent; } }
+@media (prefers-reduced-motion: reduce) { .icon-btn.listening { animation: none; } }
+.qchips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.qchips::-webkit-scrollbar { display: none; }
+.qchip { flex: none; border: 0; background: var(--soft); border-radius: 999px; padding: 6px 12px 6px 8px; font-size: .85rem; display: inline-flex; align-items: center; gap: 6px; }
+.qchip .dot { width: 22px; height: 22px; border-radius: 8px; display: grid; place-items: center; color: #fff; }
+.qchip .dot .ic { width: 14px; height: 14px; }
+.partial { color: var(--muted); font-style: italic; margin: 0; overflow-wrap: anywhere; }
+.ai-status { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: var(--muted); font-size: .88rem; }
+.ai-status button { padding: 4px 10px; font-size: .85rem; }
+.draft { border: 1.5px dashed var(--accent); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.draft h3 { margin: 0; font-size: .95rem; }
+.draft-row { display: grid; grid-template-columns: 92px 96px minmax(0, 1fr) 136px 112px 104px auto; gap: 6px; align-items: center; }
+.draft-row input, .draft-row select { width: 100%; padding: 6px 8px; font-size: .9rem; border-radius: 10px; }
+.draft-row button { padding: 6px 10px; }
+.draft-total { font-family: var(--font-num); font-size: .9rem; color: var(--muted); }
 
-.list-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.list-count { color: var(--muted); font-size: .85rem; }
-.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-.panel-head button { padding: 4px 10px; font-size: .85rem; }
-.fill.over { background: var(--expense); }
+/* category chip */
+.cchip { width: 30px; height: 30px; border-radius: 10px; display: inline-grid; place-items: center; color: #fff; flex: none; }
+.cchip .ic { width: 17px; height: 17px; }
+
+/* breakdown */
+.breakdown { display: flex; flex-direction: column; gap: 8px; }
+.brow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 10px; align-items: center; font-size: .92rem;
+  background: var(--soft); border-radius: 18px; padding: 12px 14px; }
+.brow > .track { grid-column: 1 / -1; order: 3; }
+.brow > .val { order: 2; }
+.track { background: color-mix(in srgb, var(--muted) 14%, transparent); border-radius: 999px; height: 8px; overflow: hidden; }
+.fill { background: var(--bar); height: 100%; border-radius: 999px; }
+.fill.over { background: var(--expense) !important; }
+.val { font-family: var(--font-num); font-size: .85rem; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.val.over { color: var(--expense); }
+.bname { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; display: flex; gap: 8px; align-items: center; min-width: 0; font-weight: 500; }
+.bname:hover { color: var(--accent); }
+.bname .caret { color: var(--muted); font-size: .7rem; width: .8em; flex: none; }
+.brow.lvl2 { background: none; border-left: 2px solid var(--border); border-radius: 0; margin-left: 14px; padding: 6px 4px 6px 14px; font-size: .86rem; }
+.brow.lvl2 .bname { font-weight: 400; }
+.brow.lvl2 .fill { opacity: .75; }
+.bitems { list-style: none; margin: 0 0 6px 14px; padding: 2px 0 2px 30px; display: flex; flex-direction: column; gap: 3px; font-size: .82rem; color: var(--muted); border-left: 2px solid var(--border); }
+.bitems li { display: flex; justify-content: space-between; gap: 8px; }
+.bitems li span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.bitems li span:last-child { font-family: var(--font-num); white-space: nowrap; color: var(--text); }
+.budget-total { font-size: .86rem; color: var(--muted); margin: 0; background: var(--soft); border-radius: 12px; padding: 8px 12px; }
+.budget-total strong { color: var(--text); font-weight: 500; }
+.budget-total .over { color: var(--expense); font-weight: 600; }
+
+/* donut */
 .donut-wrap { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 20px; align-items: center; }
 .donut-box { position: relative; width: 200px; max-width: 100%; aspect-ratio: 1; margin: 0 auto; }
 .donut-box svg { width: 100%; height: 100%; display: block; }
@@ -97,40 +165,23 @@ button.danger { border-color: var(--expense); color: var(--expense); }
 .donut-box circle.seg:hover, .donut-box circle.seg.active { stroke-width: 32; }
 .donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; text-align: center; }
 .donut-center span { font-size: .78rem; color: var(--muted); }
-.donut-center strong { font-family: var(--font-num); font-size: 1.05rem; font-weight: 500; }
-.dtip { position: absolute; z-index: 2; pointer-events: none; background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
-  padding: 6px 10px; font-size: .82rem; box-shadow: 0 4px 14px rgba(0,0,0,.12); white-space: nowrap; transform: translate(-50%, -110%); }
+.donut-center strong { font-family: var(--font-num); font-size: 1.1rem; font-weight: 600; }
+.dtip { position: absolute; z-index: 2; pointer-events: none; background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 6px 10px; font-size: .82rem; box-shadow: 0 6px 18px rgba(0,0,0,.14); white-space: nowrap; transform: translate(-50%, -110%); }
 .dtip b { font-family: var(--font-num); font-weight: 500; }
 .dlegend { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-size: .88rem; }
-.dlegend li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto 42px; gap: 8px; align-items: center; padding: 4px 6px; border-radius: 6px; cursor: default; }
-.dlegend li.active { background: var(--bg); }
-.dlegend i { width: 12px; height: 12px; border-radius: 3px; }
+.dlegend li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto 42px; gap: 8px; align-items: center; padding: 5px 8px; border-radius: 10px; cursor: default; }
+.dlegend li.active { background: var(--soft); }
+.dlegend i { width: 12px; height: 12px; border-radius: 4px; }
 .dlegend .n { overflow-wrap: anywhere; }
 .dlegend .n small { display: block; color: var(--muted); font-size: .75rem; }
-.dlegend .v { font-family: var(--font-num); font-size: .82rem; white-space: nowrap; }
+.dlegend .v { font-family: var(--font-num); font-size: .84rem; white-space: nowrap; }
 .dlegend .pc { font-family: var(--font-num); font-size: .82rem; color: var(--muted); text-align: right; }
-@media (max-width: 560px) { .donut-wrap { grid-template-columns: 1fr; } }
-.bname { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; display: flex; gap: 4px; align-items: baseline; min-width: 0; }
-.bname:hover { color: var(--accent); }
-.bname .caret { color: var(--muted); font-size: .75rem; width: .8em; flex: none; }
-.brow.lvl2 { font-size: .85rem; }
-.brow.lvl2 > :first-child { padding-left: 16px; }
-.brow.lvl2 .fill { opacity: .75; }
-.bitems { list-style: none; margin: 0 0 6px; padding: 0 0 0 32px; display: flex; flex-direction: column; gap: 2px; font-size: .8rem; color: var(--muted); }
-.bitems li { display: flex; justify-content: space-between; gap: 8px; }
-.bitems li span:first-child { min-width: 0; overflow-wrap: anywhere; }
-.bitems li span:last-child { font-family: var(--font-num); white-space: nowrap; }
-.val.over { color: var(--expense); }
-.budget-total { font-size: .88rem; color: var(--muted); margin: 0; }
-.budget-total strong { color: var(--text); font-weight: 500; }
-.budget-total .over { color: var(--expense); font-weight: 600; }
-.sub-box { border: 1px dashed var(--border); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
-.budget-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
-.budget-grid label { display: flex; flex-direction: column; gap: 2px; font-size: .82rem; color: var(--muted); }
-.budget-grid input { width: 100%; padding: 6px 8px; }
+
+/* month compare */
 .mchart { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; height: 160px; align-items: end; border-bottom: 1px solid var(--border); }
 .mcol { display: flex; justify-content: center; align-items: flex-end; gap: 3px; height: 100%; }
-.mbar { width: 40%; max-width: 22px; border-radius: 3px 3px 0 0; min-height: 1px; }
+.mbar { width: 40%; max-width: 22px; border-radius: 6px 6px 0 0; min-height: 1px; }
 .mbar.exp { background: var(--bar); }
 .mbar.inc { background: var(--bar-inc); }
 .mcol.current .mbar.exp { background: var(--expense); }
@@ -140,149 +191,347 @@ button.danger { border-color: var(--expense); color: var(--expense); }
 .mlabels div { display: flex; flex-direction: column; overflow-wrap: anywhere; }
 .mlabels b { font-weight: 500; color: var(--text); font-family: var(--font-num); font-size: .7rem; }
 .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: .8rem; color: var(--muted); }
-.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
-.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.stats div { display: flex; flex-direction: column; font-size: .82rem; color: var(--muted); }
-.stats strong { font-family: var(--font-num); font-size: 1rem; color: var(--text); font-weight: 500; }
-.items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.items li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; padding: 10px 0; border-top: 1px solid var(--border); align-items: center; }
-.items li:first-child { border-top: 0; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.stats div { display: flex; flex-direction: column; font-size: .82rem; color: var(--muted); background: var(--soft); border-radius: 14px; padding: 10px 12px; }
+.stats strong { font-family: var(--font-num); font-size: 1.05rem; color: var(--text); font-weight: 600; }
+
+/* lists: debts, recurring */
+.items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.items li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 10px; padding: 12px 14px; background: var(--soft); border-radius: 16px; align-items: center; }
 .items .track { grid-column: 1 / -1; height: 8px; }
 .items .fill.paid { background: var(--income); }
 .items .meta b { color: var(--text); font-weight: 500; }
+.sub-box { border: 1.5px dashed var(--border); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.budget-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.budget-grid label { display: flex; flex-direction: column; gap: 2px; font-size: .82rem; color: var(--muted); }
+.budget-grid input { width: 100%; padding: 7px 10px; }
+
+/* filters */
 details.filters { display: block; padding: 0; }
-details.filters summary { cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 8px; padding: 12px 16px; list-style: none; }
+details.filters summary { cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 8px; padding: 14px 18px; list-style: none; }
+details.filters summary .ic { color: var(--accent); }
 details.filters summary::-webkit-details-marker { display: none; }
-details.filters summary::after { content: "▾"; margin-left: auto; color: var(--muted); }
-details.filters[open] summary::after { content: "▴"; }
-.f-badge { background: var(--accent); color: var(--surface); border-radius: 999px; padding: 0 8px; font-size: .75rem; font-weight: 600; }
-.f-body { display: flex; flex-direction: column; gap: 12px; padding: 0 16px 16px; }
+details.filters summary::after { content: "แตะเพื่อเปิด ▾"; margin-left: auto; color: var(--muted); font-size: .78rem; font-weight: 400; }
+details.filters[open] summary::after { content: "ซ่อน ▴"; }
+.f-badge { background: var(--accent); color: #fff; border-radius: 999px; padding: 0 8px; font-size: .74rem; font-weight: 600; }
+.f-body { display: flex; flex-direction: column; gap: 12px; padding: 0 18px 18px; }
 .f-label { font-size: .85rem; color: var(--muted); }
+.f-label span { font-size: .8rem; }
 .f-body .grid { grid-template-columns: 1fr 1fr; }
 .f-body .grid label:nth-child(-n+2) { grid-column: 1 / -1; }
-.f-label span { font-size: .8rem; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chip { border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px; font-size: .85rem; cursor: pointer; user-select: none; }
+.chip { border: 1px solid var(--border); border-radius: 999px; padding: 5px 12px; font-size: .84rem; cursor: pointer; user-select: none; background: var(--surface); }
 .chip input { position: absolute; opacity: 0; pointer-events: none; }
-.chip:has(input:checked) { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.chip:has(input:checked) { background: var(--accent); border-color: var(--accent); color: #fff; }
 .chip:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
-.scope { margin: 0 0 -8px; font-size: .85rem; color: var(--muted); }
-.tx-list { list-style: none; margin: 0; padding: 0; }
-.tx-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--border); }
-.tx-list li:first-child { border-top: 0; }
-.tx-list li.day { display: block; padding: 0; margin-top: 10px; border: 0; }
-.day-btn { width: 100%; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap;
-  padding: 8px 10px; border: 0; border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
-.day-btn:hover { background: var(--border); }
-.day-btn .caret { color: var(--muted); font-size: .75rem; display: inline-block; width: 1em; }
-.day-count { color: var(--muted); font-weight: 400; font-size: .82rem; white-space: nowrap; }
+
+/* day list */
+.tx-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.tx-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 10px 4px 10px 14px; }
+.tx-list li.day { display: block; padding: 0; margin-top: 10px; }
 .tx-list li.day:first-child { margin-top: 0; }
-.tx-list li.day + li { border-top: 0; }
-.day-date { font-weight: 600; }
-.day-sum { font-family: var(--font-num); font-size: .82rem; color: var(--muted); display: flex; gap: 10px; }
+.day-btn { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 12px 14px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.day-btn[aria-expanded="true"] { border-color: color-mix(in srgb, var(--accent) 45%, transparent); background: var(--accent-soft); }
+.day-btn .caret { color: var(--muted); font-size: .72rem; display: inline-block; width: 1em; }
+.day-date { font-weight: 600; display: flex; align-items: center; flex-wrap: wrap; gap: 2px 6px; }
+.today-pill { background: var(--accent); color: #fff; font-size: .7rem; font-weight: 500; border-radius: 999px; padding: 1px 8px; }
+.day-count { color: var(--muted); font-weight: 400; font-size: .8rem; white-space: nowrap; }
+.day-sum { font-family: var(--font-num); font-size: .84rem; font-weight: 500; display: flex; gap: 10px; }
 .day-sum .exp { color: var(--expense); }
 .day-sum .inc { color: var(--income); }
-.tx-list li.grp { display: block; padding: 0; }
-.grp-btn { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 4px 9px 10px;
-  border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.tx-list li.grp { display: block; padding: 0 0 0 10px; }
+.grp-btn { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 6px 8px 10px; margin-top: 6px;
+  border: 0; border-radius: 14px; background: var(--soft); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 .grp-btn:hover .grp-name { color: var(--accent); }
-.grp-name { font-weight: 500; min-width: 0; overflow-wrap: anywhere; }
-.grp-btn .caret { color: var(--muted); font-size: .75rem; display: inline-block; width: 1em; }
-.tx-list li.lvl2 .grp-btn { padding-left: 28px; font-size: .92rem; }
+.grp-name { font-weight: 500; min-width: 0; overflow-wrap: anywhere; display: flex; align-items: center; gap: 8px; }
+.grp-btn .caret { color: var(--muted); font-size: .72rem; display: inline-block; width: 1em; }
+.tx-list li.lvl2 { padding-left: 34px; }
+.tx-list li.lvl2 .grp-btn { background: none; border-left: 2px solid var(--border); border-radius: 0; margin-top: 2px; font-size: .9rem; }
 .tx-list li.lvl2 .grp-name { font-weight: 400; }
-.tx-list li.item.lvl2 { padding-left: 28px; }
-.tx-list li.item.lvl3 { padding-left: 46px; }
+.tx-list li.item { border-left: 2px solid var(--border); margin-left: 30px; padding-left: 14px; }
+.tx-list li.item.lvl3 { margin-left: 52px; }
 .tx-list li.item .cat { font-weight: 400; font-size: .92rem; }
 .cat { font-weight: 500; }
 .meta { color: var(--muted); font-size: .82rem; overflow-wrap: anywhere; }
-.amt { font-family: var(--font-num); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.amt { font-family: var(--font-num); font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .amt.income { color: var(--income); }
 .amt.expense { color: var(--expense); }
 .row-btns { display: flex; gap: 4px; }
-.row-btns button { padding: 4px 8px; font-size: .8rem; }
+.row-btns button { padding: 4px 9px; font-size: .78rem; border-radius: 10px; }
 
-.empty, .hint { color: var(--muted); font-size: .88rem; margin: 0; }
-.file-btn { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; cursor: pointer; }
-.toast {
-  position: fixed; left: 50%; transform: translateX(-50%);
-  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-  background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 8px; font-size: .9rem;
-  max-width: calc(100% - 32px);
-}
-.quick-row { display: flex; gap: 8px; }
-.quick-row input { flex: 1; }
-.icon-btn { display: inline-flex; align-items: center; justify-content: center; padding: 8px 10px; }
-.icon-btn svg { width: 20px; height: 20px; }
-.icon-btn.listening { border-color: var(--expense); color: var(--expense); background: var(--bg); }
-.partial { color: var(--muted); font-style: italic; margin: 0; overflow-wrap: anywhere; }
-.ai-status { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: var(--muted); font-size: .88rem; }
-.ai-status button { padding: 4px 10px; font-size: .85rem; }
-.draft { border: 1px dashed var(--accent); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
-.draft h3 { margin: 0; font-size: .95rem; }
-.draft-row { display: grid; grid-template-columns: 92px 96px minmax(0, 1fr) 136px 112px 104px auto; gap: 6px; align-items: center; }
-.draft-row input, .draft-row select { width: 100%; padding: 6px 8px; font-size: .9rem; }
-.draft-row button { padding: 6px 10px; }
-.draft-total { font-family: var(--font-num); font-size: .9rem; color: var(--muted); }
+/* forms */
+.type-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--soft); padding: 4px; border-radius: 14px; }
+.type-toggle label { text-align: center; border-radius: 11px; padding: 8px; cursor: pointer; color: var(--muted); font-weight: 500; }
+.type-toggle input { position: absolute; opacity: 0; pointer-events: none; }
+.type-toggle label:has(input[value="expense"]:checked) { background: var(--surface); color: var(--expense); box-shadow: var(--shadow); }
+.type-toggle label:has(input[value="income"]:checked) { background: var(--surface); color: var(--income); box-shadow: var(--shadow); }
+.type-toggle label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grid label { display: flex; flex-direction: column; gap: 4px; font-size: .84rem; color: var(--muted); min-width: 0; }
+.grid input, .grid select { width: 100%; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.empty, .hint { color: var(--muted); font-size: .86rem; margin: 0; }
+.empty { text-align: center; padding: 8px 0; }
+.file-btn { border: 1px solid var(--border); border-radius: 12px; padding: 9px 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+
+/* bottom sheet form */
+.sheet-wrap { position: fixed; inset: 0; z-index: 30; background: rgba(10, 20, 16, .45); display: flex; align-items: flex-end; justify-content: center; }
+.sheet { width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; background: var(--surface); border-radius: 24px 24px 0 0;
+  padding: 18px max(18px, env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) max(18px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 14px; }
+.sheet-head { display: flex; justify-content: space-between; align-items: center; }
+.sheet-head button { width: 36px; height: 36px; border-radius: 12px; border: 0; background: var(--soft); display: grid; place-items: center; padding: 0; }
+@media (min-width: 600px) { .sheet-wrap { align-items: center; } .sheet { border-radius: 24px; } }
+
+/* bottom bar + fab */
+.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--surface); border-top: 1px solid var(--border);
+  padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+.tabbar .inner { display: grid; grid-template-columns: repeat(4, 1fr); }
+.tab { border: 0; background: none; border-radius: 0; padding: 8px 4px 10px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: .74rem; color: var(--muted); }
+.tab .ic { width: 24px; height: 24px; }
+.tab[aria-selected="true"] { color: var(--accent); font-weight: 600; }
+.fab { position: fixed; z-index: 21; right: max(18px, calc(env(safe-area-inset-right, 0px) + 18px)); bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  width: 58px; height: 58px; border-radius: 50%; border: 0; background: var(--accent); color: #fff; display: grid; place-items: center; padding: 0;
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 45%, transparent); }
+.fab .ic { width: 30px; height: 30px; }
+.toast { position: fixed; z-index: 40; left: 50%; transform: translateX(-50%); bottom: calc(150px + env(safe-area-inset-bottom, 0px));
+  background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 14px; font-size: .9rem; max-width: calc(100% - 32px); box-shadow: var(--shadow); }
+
 @media (max-width: 560px) {
-  .summary { grid-template-columns: 1fr; }
   .grid { grid-template-columns: 1fr; }
+  .donut-wrap { grid-template-columns: 1fr; }
   .draft-row { grid-template-columns: 1fr 1fr; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
   .draft-row .d-note { grid-column: 1 / -1; }
-  .brow { grid-template-columns: 112px minmax(0, 1fr) auto; }
 }
 </style>
-
-<div class="wrap">
-  <header class="top">
-    <div>
-      <h1>รายรับรายจ่าย</h1>
-      <div class="today" id="todayLine"></div>
-      <div class="status" id="status">กำลังโหลดข้อมูล…</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-home" viewBox="0 -960 960 960"><path d="M154.02-182.15v-386.89q0-16.17 7.09-30.59 7.1-14.42 20.02-23.87l257.85-193.57q17.83-13.67 40.86-13.67t41.18 13.67L778.87-623.5q12.92 9.45 20.14 23.87 7.21 14.42 7.21 30.59v386.89q0 28.33-20.02 48.23t-48.35 19.9H595.5q-14.42 0-24.24-9.82-9.83-9.82-9.83-24.25v-219.28q0-14.42-9.82-24.24-9.82-9.82-24.24-9.82h-94.74q-14.42 0-24.24 9.82-9.82 9.82-9.82 24.24v219.28q0 14.43-9.83 24.25-9.82 9.82-24.24 9.82H222.15q-28.33 0-48.23-19.9t-19.9-48.23Z"/></symbol><symbol id="i-savings" viewBox="0 -960 960 960"><path d="M228.57-114.02q-24.62 0-46.09-16.24-21.46-16.23-28.44-39.65-25-85.52-41.3-147.62-16.3-62.1-26.01-109.21-9.7-47.1-13.71-83.42Q69-546.49 69-580q0-94.39 65.77-160.3 65.77-65.92 160.23-65.92h205.96q27.71-36 70.02-58 42.31-22 92.85-22 28.34 0 47.16 19.22 18.81 19.21 18.81 46.52 0 6.42-1.5 12.71-1.5 6.3-3.5 11.73-3.76 10.04-7.02 20.38-3.26 10.35-5.26 22.75l86.7 86.69h57.71q14.43 0 24.25 9.96 9.82 9.95 9.82 24.35v230.11q0 11.68-6.34 20.75-6.33 9.07-17.53 12.31l-91.45 29.82-52.64 176.16q-6.67 21.98-24.68 35.36-18 13.38-41.21 13.38H546.22q-26.83 0-46.65-17.51-19.81-17.5-21.72-42.49v-20h-77.13v20q-1.92 24.99-21.66 42.49-19.74 17.51-46.47 17.51H228.57ZM639.76-513.3q18.54 0 31.3-12.7 12.77-12.7 12.77-31.37t-12.79-31.37q-12.79-12.69-31.37-12.69-18.58 0-31.4 12.69-12.81 12.7-12.81 31.37T608.29-526q12.83 12.7 31.47 12.7Zm-152.98-97.85q14.06 0 23.52-9.51 9.46-9.52 9.46-23.49 0-13.98-9.46-23.36-9.46-9.38-23.52-9.38H344.85q-14.06 0-23.4 9.56-9.34 9.56-9.34 23.53t9.46 23.31q9.46 9.34 23.52 9.34h141.69Z"/></symbol><symbol id="i-bar_chart" viewBox="0 -960 960 960"><path d="M694.78-154.02q-14.66 0-24.48-9.82t-9.82-24.25v-220.24q0-14.42 9.82-24.36t24.48-9.94h77.13q14.43 0 24.37 9.94 9.94 9.94 9.94 24.36v220.24q0 14.43-9.94 24.25t-24.37 9.82h-77.13Zm-253.35 0q-14.42 0-24.24-9.82-9.82-9.82-9.82-24.25v-583.82q0-14.43 9.82-24.37 9.82-9.94 24.24-9.94h77.14q14.42 0 24.24 9.94 9.82 9.94 9.82 24.37v583.82q0 14.43-9.82 24.25t-24.24 9.82h-77.14Zm-253.34 0q-14.43 0-24.25-9.82t-9.82-24.25v-383.82q0-14.43 9.82-24.37 9.82-9.94 24.25-9.94h77.37q14.42 0 24.24 9.94 9.82 9.94 9.82 24.37v383.82q0 14.43-9.82 24.25t-24.24 9.82h-77.37Z"/></symbol><symbol id="i-folder_open" viewBox="0 -960 960 960"><path d="M142.15-154.02q-26.58 0-47.36-20.77-20.77-20.78-20.77-47.36v-515.7q0-26.82 20.77-47.6 20.78-20.77 47.36-20.77h247.87q13.44 0 26.49 5.72 13.06 5.72 22.25 14.91L481-743.35h370.91q14.68 0 24.49 9.7 9.82 9.69 9.82 24.37 0 14.67-9.82 24.37-9.81 9.69-24.49 9.69H297.37q-59.39 0-107.3 29.32-47.92 29.31-47.92 82.7v342l87.37-343.52q5.96-22.63 24.87-36.56 18.91-13.94 41.78-13.94H856.3q33.07 0 54.08 26.59 21.01 26.59 11.58 59.65l-82.26 318.2q-8.16 30.21-27.38 43.49-19.23 13.27-50.69 13.27H142.15Z"/></symbol><symbol id="i-add" viewBox="0 -960 960 960"><path d="M445.93-445.93H228.09q-14.43 0-24.25-9.88-9.82-9.87-9.82-24.37 0-14.49 9.82-24.19 9.82-9.7 24.25-9.7h217.84v-217.84q0-14.4 9.88-24.35 9.87-9.96 24.37-9.96 14.49 0 24.19 9.96 9.7 9.95 9.7 24.35v217.84h217.84q14.4 0 24.35 9.88 9.96 9.87 9.96 24.37 0 14.49-9.96 24.19-9.95 9.7-24.35 9.7H514.07v217.84q0 14.43-9.88 24.25-9.87 9.82-24.37 9.82-14.49 0-24.19-9.82-9.7-9.82-9.7-24.25v-217.84Z"/></symbol><symbol id="i-mic" viewBox="0 -960 960 960"><path d="M480-414.87q-45.87 0-76.78-32.83-30.92-32.83-30.92-79.87v-249.8q0-44.3 31.36-75.5 31.35-31.2 76.28-31.2t76.46 31.2q31.53 31.2 31.53 75.5v249.8q0 47.04-31.03 79.87-31.03 32.83-76.9 32.83Zm-32.63 273v-103.85q-98.63-11-170.69-79.41-72.05-68.41-83.77-168.8-2.24-13.81 7.07-23.73 9.31-9.91 23.42-9.91 14.1 0 23.56 9.84 9.45 9.84 11.93 24.03 12.72 81.72 76.27 133.34 63.54 51.62 144.49 51.62 82.31 0 145.52-51.62 63.22-51.62 76.18-133.34 2.24-14.19 11.87-24.03 9.63-9.84 23.65-9.84 14.02 0 23.12 10.03 9.1 10.03 7.1 23.84-11.96 99.16-83.39 168.07-71.44 68.91-171.07 79.91v103.85q0 13.95-9.51 23.41t-23.3 9.46q-13.78 0-23.11-9.46-9.34-9.46-9.34-23.41Z"/></symbol><symbol id="i-photo_camera" viewBox="0 -960 960 960"><path d="M480-265.57q72.72 0 122.08-49.35 49.35-49.36 49.35-121.96 0-73.6-49.35-122.58-49.36-48.97-121.96-48.97-73.6 0-122.58 48.95-48.97 48.96-48.97 122.48 0 72.72 48.95 122.08 48.96 49.35 122.48 49.35Zm0-64.78q-46.57 0-76.61-30.54T373.35-437q0-46.57 30.04-76.73 30.04-30.16 76.61-30.16 45.57 0 76.23 30.16 30.66 30.16 30.66 76.73 0 45.57-30.66 76.11T480-330.35ZM142.15-114.02q-27.6 0-47.86-20.27-20.27-20.26-20.27-47.86v-508.7q0-26.7 20.27-47.53 20.26-20.84 47.86-20.84h141.74l55.24-64.56q9.2-11.72 22.39-17.08 13.2-5.36 28.39-5.36h180.42q14.92 0 28.13 5.36 13.21 5.36 22.41 17.08l55.48 64.56h141.5q26.7 0 47.53 20.84 20.84 20.83 20.84 47.53v508.7q0 27.6-20.84 47.86-20.83 20.27-47.53 20.27h-675.7Z"/></symbol><symbol id="i-close" viewBox="0 -960 960 960"><path d="M480-432.26 272.87-225.13q-10.2 10.2-23.87 10.2-13.67 0-23.87-10.2-10.2-10.2-10.2-23.87 0-13.67 10.2-23.87L432.26-480 225.13-687.13q-10.2-10.2-10.2-23.87 0-13.67 10.2-23.87 10.2-10.2 23.87-10.2 13.67 0 23.87 10.2L480-527.74l207.13-207.13q10.2-10.2 23.87-10.2 13.67 0 23.87 10.2 10.2 10.2 10.2 23.87 0 13.67-10.2 23.87L527.74-480l207.13 207.13q10.2 10.2 10.2 23.87 0 13.67-10.2 23.87-10.2 10.2-23.87 10.2-13.67 0-23.87-10.2L480-432.26Z"/></symbol><symbol id="i-chevron_left" viewBox="0 -960 960 960"><path d="m411.74-481 174.13 174.13q10.2 10.2 9.7 23.87-.5 13.67-10.7 23.87-10.2 10.2-24.37 10.2-14.17 0-24.37-10.2L338.37-456.89q-5.48-5.48-7.96-11.44-2.48-5.95-2.48-12.67t2.48-12.67q2.48-5.96 7.96-11.44l198.76-198.76q10.2-10.2 24.37-10.2 14.17 0 24.37 10.2 10.2 10.2 10.2 24.37 0 14.17-10.2 24.37L411.74-481Z"/></symbol><symbol id="i-chevron_right" viewBox="0 -960 960 960"><path d="M524.26-481 350.13-655.13q-10.2-10.2-9.7-23.87.5-13.67 10.7-23.87 10.2-10.2 24.37-10.2 14.17 0 24.37 10.2l197.76 197.76q5.48 5.48 7.96 11.44 2.48 5.95 2.48 12.67t-2.48 12.67q-2.48 5.96-7.96 11.44L398.87-258.13q-10.2 10.2-23.87 9.7-13.67-.5-23.87-10.7-10.2-10.2-10.2-24.37 0-14.17 10.2-24.37L524.26-481Z"/></symbol><symbol id="i-bolt" viewBox="0 -960 960 960"><path d="M354.74-353.3h-138.7q-20.63 0-30.32-18.16-9.7-18.15 2.74-35.3l347.08-500.91q8.48-11.72 21.2-15.84 12.72-4.12 25.43 1.12 12.72 5 20.2 16.84 7.48 11.83 5.48 25.55l-39.48 313.07H740.3q21.63 0 30.71 19.39 9.08 19.39-4.36 36.3L386.33-54.52q-8.48 10.72-21.7 13.84-13.22 3.12-25.17-2.36-11.72-5.24-18.46-16.84t-4.74-25.55l38.48-267.87Z"/></symbol><symbol id="i-pie_chart" viewBox="0 -960 960 960"><path d="M514.07-514.07v-310.67q123.23 9.44 210.85 98.82 87.62 89.38 99.82 211.85H514.07ZM445.7-135.26q-132.44-12.67-222.06-111.99T134.02-480q0-133.43 89.62-232.75T445.7-824.74v689.48Zm68.37 0V-445.7h310.67q-11.96 122.24-99.7 211.74-87.74 89.5-210.97 98.7Z"/></symbol><symbol id="i-format_list_bulleted" viewBox="0 -960 960 960"><path d="M412.5-193.93q-14.66 0-24.48-9.88-9.82-9.87-9.82-24.37 0-14.49 9.82-24.19 9.82-9.7 24.48-9.7h399.41q14.4 0 24.35 9.88 9.96 9.87 9.96 24.37 0 14.49-9.96 24.19-9.95 9.7-24.35 9.7H412.5Zm0-252q-14.66 0-24.48-9.88-9.82-9.87-9.82-24.37 0-14.49 9.82-24.19 9.82-9.7 24.48-9.7h399.41q14.4 0 24.35 9.88 9.96 9.87 9.96 24.37 0 14.49-9.96 24.19-9.95 9.7-24.35 9.7H412.5Zm0-253q-14.66 0-24.48-9.88-9.82-9.87-9.82-24.37 0-14.49 9.82-24.19 9.82-9.7 24.48-9.7h399.41q14.4 0 24.35 9.88 9.96 9.87 9.96 24.37 0 14.49-9.96 24.19-9.95 9.7-24.35 9.7H412.5ZM186.47-157.17q-29.59 0-50.64-20.14-21.05-20.15-21.05-50.25 0-29.87 20.64-50.57 20.63-20.7 50.67-20.7 30.03 0 50.07 21.12t20.04 50.78q0 28.83-20.49 49.29-20.48 20.47-49.24 20.47Zm0-252q-29.59 0-50.64-20.83-21.05-20.82-21.05-50.07 0-29.24 21.11-50t50.7-20.76q28.76 0 49.18 20.83 20.43 20.82 20.43 50.07 0 29.24-20.49 50-20.48 20.76-49.24 20.76Zm-1-253q-29.17 0-49.93-20.83-20.76-20.82-20.76-50.07 0-29.24 20.82-50 20.81-20.76 49.99-20.76 29.17 0 49.89 20.83 20.72 20.82 20.72 50.07 0 29.24-20.78 50t-49.95 20.76Z"/></symbol><symbol id="i-tune" viewBox="0 -960 960 960"><path d="M458.26-114.5q-14.02 0-23.36-9.3-9.33-9.3-9.33-23.33v-165.24q0-14.03 9.51-23.33 9.51-9.3 23.53-9.3 14.02 0 23.24 9.3 9.22 9.3 9.22 23.33V-262h320.36q14.04 0 23.34 9.35t9.3 23.46q0 14.02-9.3 23.35-9.3 9.34-23.34 9.34H491.07v49.37q0 14.03-9.35 23.33-9.35 9.3-23.46 9.3Zm-309.69-82q-14.04 0-23.34-9.51t-9.3-23.53q0-14.03 9.3-23.24 9.3-9.22 23.34-9.22H335.8q14.04 0 23.34 9.35 9.29 9.35 9.29 23.46 0 14.02-9.29 23.35-9.3 9.34-23.34 9.34H148.57Zm187.06-168.87q-14.02 0-23.36-9.46t-9.34-23.41v-49.13H148.57q-13.8 0-23.22-9.47-9.42-9.46-9.42-23.34 0-13.87 9.42-23.16 9.42-9.29 23.22-9.29h154.36V-564q0-14.04 9.52-23.33 9.51-9.3 23.53-9.3 14.02 0 23.24 9.3 9.21 9.29 9.21 23.33v166q0 14.04-9.34 23.33-9.35 9.3-23.46 9.3Zm122.57-82q-13.8 0-23.22-9.47-9.41-9.46-9.41-23.34 0-13.87 9.41-23.16 9.42-9.29 23.22-9.29h353.23q13.8 0 23.22 9.47 9.42 9.46 9.42 23.34 0 13.87-9.42 23.16-9.42 9.29-23.22 9.29H458.2ZM624.26-615q-14.02 0-23.36-9.3-9.33-9.3-9.33-23.33v-165.24q0-14.03 9.51-23.33 9.51-9.3 23.53-9.3 14.02 0 23.24 9.3 9.22 9.3 9.22 23.33v49.37h154.36q14.04 0 23.34 9.35t9.3 23.46q0 14.02-9.3 23.35-9.3 9.34-23.34 9.34H657.07v50.37q0 14.03-9.35 23.33-9.35 9.3-23.46 9.3Zm-475.69-83q-14.04 0-23.34-9.51t-9.3-23.54q0-14.02 9.3-23.23 9.3-9.22 23.34-9.22H501.8q14.04 0 23.34 9.35 9.29 9.35 9.29 23.46 0 14.02-9.29 23.35-9.3 9.34-23.34 9.34H148.57Z"/></symbol><symbol id="i-calendar_today" viewBox="0 -960 960 960"><path d="M182.15-74.02q-27.6 0-47.86-20.27-20.27-20.26-20.27-47.86v-615.7q0-27.7 20.27-48.03 20.26-20.34 47.86-20.34H245v-25.85q0-14.35 9.96-24.25 9.97-9.9 24.24-9.9 14.69 0 24.78 9.9 10.09 9.9 10.09 24.25v25.85h331.86v-25.85q0-14.35 9.97-24.25 9.96-9.9 24.23-9.9 14.7 0 24.78 9.9 10.09 9.9 10.09 24.25v25.85h62.85q27.7 0 48.03 20.34 20.34 20.33 20.34 48.03v615.7q0 27.6-20.34 47.86-20.33 20.27-48.03 20.27h-595.7Zm0-68.13h595.7V-570h-595.7v427.85Z"/></symbol><symbol id="i-account_balance_wallet" viewBox="0 -960 960 960"><path d="M182.15-114.02q-26.6 0-47.36-20.27-20.77-20.26-20.77-47.86v-595.7q0-26.7 20.77-47.53 20.76-20.84 47.36-20.84h595.7q27.7 0 48.03 20.84 20.34 20.83 20.34 47.53v54H538.48q-57.05 0-94.69 37.66-37.64 37.65-37.64 93.43V-366q0 56.04 37.64 93.45 37.64 37.4 94.69 37.4h307.74v53q0 27.58-20.34 47.86-20.33 20.27-48.03 20.27h-595.7ZM538.48-293q-33.76 0-54.12-20.14Q464-333.27 464-366.06v-226.7q0-33.52 20.36-53.38T538.48-666h274.26q33.76 0 54.12 19.86t20.36 53.38v226.7q0 32.79-20.36 52.92Q846.5-293 812.74-293H538.48ZM652-416q25 0 44.5-19.5T716-481q0-25-19.5-44T652-544q-25 0-44.5 19T588-481q0 26 19.5 45.5T652-416Z"/></symbol><symbol id="i-trending_up" viewBox="0 -960 960 960"><path d="M98.89-248.17q-10.19-10.2-10.31-24.37-.12-14.18 10.31-24.61L325.22-522q19.32-19.63 47.58-19.63 28.27 0 47.9 19.63l119.26 119.02 231.91-232.39h-90.78q-14.43 0-24.25-9.87t-9.82-24.37q0-14.5 9.82-24.19 9.82-9.7 24.25-9.7h170.82q14.43 0 24.37 9.82 9.94 9.82 9.94 24.25v170.82q0 13.68-9.47 23.87-9.47 10.2-23.61 10.2-13.9 0-24.1-10.2-10.19-10.19-10.19-23.87v-87.02L586.7-354.48q-19.57 19.63-47.83 19.63-28.26 0-47.65-19.63L371.96-472.5 147.63-248.17q-10.2 10.19-24.37 10.19-14.17 0-24.37-10.19Z"/></symbol><symbol id="i-trending_down" viewBox="0 -960 960 960"><path d="M771.87-302.87 539.96-535.26 420.7-416q-19.57 19.63-47.83 19.63-28.26 0-47.65-19.63L98.89-642.33q-10.43-10.19-10.31-24.37.12-14.17 10.31-24.37 10.2-10.19 24.37-10.19 14.17 0 24.37 10.19l224.33 225.33L491.22-585q19.32-19.63 47.58-19.63 28.27 0 47.9 19.63l232.15 232.39v-88.02q0-14 10.19-23.53 10.2-9.54 24.1-9.54 14.14 0 23.61 9.54 9.47 9.53 9.47 23.53v171.83q0 14.42-9.94 24.24-9.94 9.82-24.37 9.82H681.09q-14.43 0-24.25-9.87t-9.82-24.37q0-14.5 9.82-24.19 9.82-9.7 24.25-9.7h90.78Z"/></symbol><symbol id="i-restaurant" viewBox="0 -960 960 960"><path d="M282.37-602.63V-850q0-13.87 9.42-23.25 9.41-9.38 23.34-9.38 13.92 0 23.21 9.38 9.29 9.38 9.29 23.25v247.37h65V-850q0-14.04 9.51-23.33 9.52-9.3 23.49-9.3 13.97 0 23.36 9.3 9.38 9.29 9.38 23.33v247.1q0 60.66-38.77 103.95-38.77 43.3-91.97 54.06V-110q0 13.87-9.42 23.25-9.41 9.38-23.34 9.38-13.92 0-23.21-9.38-9.29-9.38-9.29-23.25v-334.89q-53.2-10.76-91.85-54.06-38.65-43.29-38.65-103.95V-850q0-14.04 9.51-23.33 9.51-9.3 23.42-9.3 13.9 0 23.23 9.3 9.34 9.29 9.34 23.33v247.37h65ZM705.5-397.37h-80.7q-14.66 0-24.48-9.82t-9.82-24.24v-273.46q0-69.83 43.34-123.78 43.33-53.96 99.81-53.96 15.64 0 26.5 11.54 10.85 11.54 10.85 27V-110q0 13.87-9.47 23.25-9.46 9.38-23.45 9.38-14 0-23.29-9.38T705.5-110v-287.37Z"/></symbol><symbol id="i-local_cafe" viewBox="0 -960 960 960"><path d="M188.09-114.02q-14.43 0-24.25-9.87t-9.82-24.37q0-14.5 9.82-24.2 9.82-9.69 24.25-9.69h583.82q14.4 0 24.35 9.87 9.96 9.87 9.96 24.37 0 14.5-9.96 24.19-9.95 9.7-24.35 9.7H188.09ZM309.8-258.57q-65.17 0-110.48-44.93-45.3-44.93-45.3-109.85v-364.5q0-28.45 19.89-48.41 19.89-19.96 48.24-19.96h595.94q28.21 0 48.17 20.08t19.96 48.05v160q0 28.1-19.96 48.12-19.96 20.01-48.17 20.01h-92.66v136.61q0 64.92-45.42 109.85-45.42 44.93-110.6 44.93H309.8Zm415.63-359.52h92.42v-160h-92.42v160Z"/></symbol><symbol id="i-directions_bus" viewBox="0 -960 960 960"><path d="M302.48-192.2v35.9q0 19.47-13.34 32.79-13.33 13.31-32.83 13.31-19.38 0-32.83-13.49-13.46-13.5-13.46-32.85v-68.48q-29.24-16.52-42.62-47.23-13.38-30.71-13.38-64.92v-399.16q0-76.73 77.94-112.47 77.93-35.74 249.12-35.74 169.3 0 247.22 35.43 77.92 35.44 77.92 112.78v399.16q0 34.19-13.5 64.89-13.5 30.69-42.5 47.26v68.72q0 19.47-13.46 32.79-13.45 13.31-32.95 13.31-19.38 0-32.83-13.49-13.46-13.5-13.46-32.85v-35.66H302.48Zm-80.33-334.97h515.7v-173h-515.7v173Zm105.1 217.8q22.71 0 38.83-16.06 16.12-16.06 16.12-39 0-22.7-16.18-38.82t-39-16.12q-22.82 0-38.82 16.18t-16 39q0 22.82 16.05 38.82 16.06 16 39 16Zm305.85 0q22.7 0 38.82-16.06t16.12-39q0-22.7-16.17-38.82-16.18-16.12-39-16.12-22.83 0-38.83 16.18t-16 39q0 22.82 16.06 38.82t39 16Z"/></symbol><symbol id="i-house" viewBox="0 -960 960 960"><path d="M259.33-154.02q-25.71 0-44.17-18.34-18.46-18.35-18.46-44.29v-326.98l-95.31 71.98q-11.48 9.19-24.75 7.33-13.27-1.85-22.23-13.29-8.95-10.96-6.71-24.75 2.23-13.79 13.43-22.75l377.85-289.04q9.19-6.96 19.72-10.94 10.53-3.98 21.3-3.98 10.77 0 21.3 3.98 10.53 3.98 19.72 10.94l133.15 101.3v-41.93q0-21.55 15.34-36.5 15.33-14.94 39.09-14.94 22.55 0 38.13 15.78 15.57 15.78 15.57 38.53v121.52l137.05 105.28q11.19 8.96 12.69 22.75t-7.21 24.75q-8.96 11.44-22.35 13.29-13.39 1.86-24.63-7.33l-95.55-73.22v328.22q0 25.94-18.34 44.29-18.34 18.34-44.05 18.34h-70.87q-25.7 0-44.17-18.34-18.46-18.35-18.46-44.29v-120.24q0-23.08-16.55-39.75Q533.32-393.3 510-393.3h-60q-23.32 0-39.86 16.66-16.55 16.67-16.55 39.75v120.24q0 25.94-18.35 44.29-18.34 18.34-44.04 18.34h-71.87Zm134.24-408.57h172.86q0-33.95-25.85-56.17-25.86-22.22-60.58-22.22t-60.58 22.06q-25.85 22.06-25.85 56.33Z"/></symbol><symbol id="i-lightbulb" viewBox="0 -960 960 960"><path d="M479.99-69q-34.71 0-58.92-24.7-24.22-24.69-24.22-60.6h166.3q0 35.91-24.22 60.6Q514.7-69 479.99-69ZM347.75-217.74q-13.7 0-22.56-8.9-8.86-8.91-8.86-22.51 0-13.5 8.91-22.48t22.52-8.98h264.72q13.51 0 22.35 8.98 8.84 8.99 8.84 22.49 0 13.49-8.84 22.45-8.84 8.95-22.35 8.95H347.75Zm-26.42-125.3Q253.89-387 213.96-453.01q-39.94-66-39.94-149.01 0-124.33 90.72-215.16Q355.47-908 479.93-908t215.37 90.82q90.92 90.83 90.92 215.16 0 82.91-39.44 148.97Q707.35-387 638.67-343.04H321.33Z"/></symbol><symbol id="i-shopping_bag" viewBox="0 -960 960 960"><path d="M222.15-74.02q-27.6 0-47.86-20.27-20.27-20.26-20.27-47.86v-512.83q0-27.7 20.27-48.03 20.26-20.34 47.86-20.34h103.78v-10q.48-64.19 45.18-108.53Q415.8-886.22 480-886.22t108.89 44.34q44.7 44.34 45.18 108.53v10h103.78q27.7 0 48.03 20.34 20.34 20.33 20.34 48.03v512.83q0 27.6-20.34 47.86-20.33 20.27-48.03 20.27h-515.7ZM394.3-723.35h171.4v-10q-.48-35.61-25.17-60.05-24.68-24.45-60.53-24.45t-60.53 24.45q-24.69 24.44-25.17 60.05v10ZM600-534.98q14.67 0 24.37-9.69 9.7-9.7 9.7-24.37v-85.94h-68.14v85.94q0 14.67 9.7 24.37 9.7 9.69 24.37 9.69Zm-240 0q14.67 0 24.37-9.69 9.7-9.7 9.7-24.37v-85.94h-68.14v85.94q0 14.67 9.7 24.37 9.7 9.69 24.37 9.69Z"/></symbol><symbol id="i-medical_services" viewBox="0 -960 960 960"><path d="M142.15-74.02q-27.6 0-47.86-20.27-20.27-20.26-20.27-47.86v-512.83q0-27.7 20.27-48.03 20.26-20.34 47.86-20.34H314.5v-100q0-27.35 20.27-47.74 20.26-20.39 47.86-20.39h194.74q27.6 0 47.86 20.39 20.27 20.39 20.27 47.74v100h172.35q27.7 0 48.03 20.34 20.34 20.33 20.34 48.03v512.83q0 27.6-20.34 47.86-20.33 20.27-48.03 20.27h-675.7Zm240.48-649.33h194.74v-100H382.63v100Zm63.3 358.85v85.93q0 14.43 9.88 24.25 9.87 9.82 24.37 9.82 14.49 0 24.19-9.82 9.7-9.82 9.7-24.25v-85.93H600q14.42 0 24.24-9.87 9.83-9.87 9.83-24.37 0-14.5-9.83-24.19-9.82-9.7-24.24-9.7h-85.93v-85.94q0-14.42-9.88-24.24-9.87-9.82-24.37-9.82-14.49 0-24.19 9.82-9.7 9.82-9.7 24.24v85.94H360q-14.42 0-24.24 9.87-9.83 9.87-9.83 24.37 0 14.5 9.83 24.19 9.82 9.7 24.24 9.7h85.93Z"/></symbol><symbol id="i-movie" viewBox="0 -960 960 960"><path d="m142.15-806.22 58 119q8 15.24 22 24.12t31 8.88q32 0 49-27.38t3-56.62l-33-68h89l58 119q8 15.24 22 24.12t31 8.88q32 0 49-27.38t3-56.62l-33-68h89l58 119q8 15.24 22 24.12t31 8.88q32 0 49-27.38t3-56.62l-33-68h107.7q27.7 0 48.03 20.34 20.34 20.33 20.34 48.03v515.7q0 27.6-20.34 47.86-20.33 20.27-48.03 20.27h-675.7q-27.6 0-47.86-20.03-20.27-20.04-20.27-47.62v-516.18q0-27.7 20.27-48.03 20.26-20.34 47.86-20.34Z"/></symbol><symbol id="i-school" viewBox="0 -960 960 960"><path d="M859.76-313.24v-248.65L512.07-374.28q-15.92 8.95-33.07 8.45t-32.83-9.45L89.67-570.41q-8.95-5.48-13.17-13.08-4.22-7.6-4.22-16.54 0-8.93 4.22-16.5 4.22-7.58 13.17-13.06l356.5-194.89q7.59-4.48 15.92-6.84 8.32-2.35 16.91-2.35t16.91 2.35q8.33 2.36 16.16 6.84L907.11-610.2q8.34 4.34 13.24 12.62 4.91 8.29 4.91 17.97V-313q0 13.95-9.51 23.29t-23.29 9.34q-14.03 0-23.36-9.46-9.34-9.46-9.34-23.41ZM446.17-135.52 221.91-258.17q-16.15-9.2-25.73-25.36-9.57-16.17-9.57-34.82v-166.58l259.56 142.28q15.33 8.95 32.66 8.95 17.32 0 33.24-8.95l259.56-142.28v166.58q0 18.65-9.7 34.82-9.69 16.16-25.6 25.36L512.07-135.52q-7.83 4.48-16.16 6.72-8.32 2.23-16.91 2.23t-16.91-2.23q-8.33-2.24-15.92-6.72Z"/></symbol><symbol id="i-checkroom" viewBox="0 -960 960 960"><path d="M211.96-222.15h536.32L480.24-435.11 211.96-222.15Zm195.95-468.89q-3.48 9.19-11.59 15.41-8.11 6.22-19.34 6.22-14.57 0-24.26-9.7-9.7-9.69-9.7-24.48v-6.84q0-3.48 2.21-6.91 17.71-39.88 54.35-64.38 36.64-24.5 80.66-24.5 60.69 0 103.58 42.39 42.88 42.38 42.88 103.07 0 50.16-31.96 88.39-31.96 38.24-80.67 53.2v24.65L872.54-215.2q6.72 5.48 10.2 12.33 3.48 6.84 3.48 14.77 0 14.69-9.82 24.38-9.81 9.7-24.49 9.7H108.33q-14.92 0-24.61-9.7-9.7-9.69-9.7-24.38 0-7.93 3.48-14.77 3.48-6.85 10.2-12.33l358.47-279.32v-53.09q0-13.64 9.64-23.85 9.63-10.21 23.19-10.21 33.25 0 56.29-22.79 23.04-22.78 23.04-56.18 0-32.16-22.91-54.69-22.9-22.52-55.12-22.52-23.58 0-43.1 12.76-19.53 12.76-29.29 34.05Z"/></symbol><symbol id="i-brush" viewBox="0 -960 960 960"><path d="M213.57-111.26q-34.96 0-69.87-13.06-34.92-13.05-62.31-43.59 36.91-12 52.03-34.41 15.12-22.4 15.84-61.88.72-44.71 32.06-75.81 31.33-31.1 77.25-31.1 45.91 0 77.72 31.82 31.82 31.81 31.82 77.72 0 65.92-44.82 108.11-44.81 42.2-109.72 42.2Zm235.02-240.83-95.5-100.5 384.13-384.37q14-13.76 31-14.38 17-.62 32 14.38l34.74 34.74q15 15 14.38 32.5-.62 17.5-14.38 31.5L448.59-352.09Z"/></symbol><symbol id="i-spa" viewBox="0 -960 960 960"><path d="M421.2-84.46Q292.17-116.93 195.15-217.5 98.13-318.07 77.98-488.72q-1.24-11.48 1.88-20.81 3.12-9.34 10.6-16.06 7.47-6.48 17.31-10.21 9.84-3.74 20.8-1.74 177 24 263.27 136.89 86.27 112.89 84.94 272.08 0 11.96-4.24 20.8t-12.47 15.31q-7.48 5.48-17.32 7.98t-21.55.02Zm58.04-305.84q-25.11-41.11-63.73-83.82-38.62-42.71-83.29-60.66 2.71-66.15 36.43-154.15t78.96-157.72q6.72-9.72 15.19-14.08 8.48-4.36 17.2-4.36 8.72 0 17.93 4.24 9.22 4.24 14.7 13.96 46.48 69.96 79.7 159.41 33.21 89.46 35.45 152.7-43.43 17.24-84.41 60.66t-64.13 83.82Zm63.19 304.76q5-58.92-1.9-122.25-6.9-63.34-23.23-111.1 35.24-77.76 112.71-139.09 77.47-61.32 201.19-79.56 11.95-2 21.41 1.62t16.93 10.33q7.48 6.48 11.1 15.94 3.62 9.45 1.38 21.17-19.15 168.13-113.79 267.06-94.64 98.92-225.8 135.88Z"/></symbol><symbol id="i-credit_card" viewBox="0 -960 960 960"><path d="M142.15-154.02q-27.6 0-47.86-20.27-20.27-20.26-20.27-47.86v-515.7q0-27.7 20.27-48.03 20.26-20.34 47.86-20.34h675.7q27.7 0 48.03 20.34 20.34 20.33 20.34 48.03v515.7q0 27.6-20.34 47.86-20.33 20.27-48.03 20.27h-675.7Zm0-348.46h675.7v-129h-675.7v129Z"/></symbol><symbol id="i-more_horiz" viewBox="0 -960 960 960"><path d="M202.34-429.37q-20.8 0-35.63-14.9-14.84-14.89-14.84-35.81 0-21.12 14.91-35.83 14.92-14.72 35.86-14.72 20.72 0 35.73 14.8 15 14.8 15 35.79 0 21-15.12 35.83-15.11 14.84-35.91 14.84Zm277.7 0q-21 0-35.83-14.9-14.84-14.89-14.84-35.81 0-21.12 14.9-35.83 14.89-14.72 35.81-14.72 21.12 0 35.83 14.8 14.72 14.8 14.72 35.79 0 21-14.8 35.83-14.8 14.84-35.79 14.84Zm277.33 0q-21.05 0-35.89-14.9-14.85-14.89-14.85-35.81 0-21.12 14.99-35.83 14.98-14.72 36.03-14.72t35.88 14.8q14.84 14.8 14.84 35.79 0 21-14.98 35.83-14.98 14.84-36.02 14.84Z"/></symbol><symbol id="i-payments" viewBox="0 -960 960 960"><path d="M102.63-154.5q-28.1 0-48.12-20.01-20.01-20.02-20.01-48.12v-423.3q0-14.43 9.87-24.25T68.74-680q14.5 0 24.19 9.82 9.7 9.82 9.7 24.25v423.3h663.3q14.43 0 24.25 9.87t9.82 24.37q0 14.5-9.82 24.19-9.82 9.7-24.25 9.7h-663.3ZM228.37-280q-28.33 0-48.35-20.02Q160-320.04 160-348.37v-394.26q0-28.2 20.02-48.29Q200.04-811 228.37-811h629q28.1 0 48.12 20.08 20.01 20.09 20.01 48.29v394.26q0 28.33-20.01 48.35Q885.47-280 857.37-280h-629Zm97.13-65.5q0-42-29-71t-71-29v100h100Zm434.5 0h100v-100q-42 0-71 29t-29 71Zm-217.37-80q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35Zm-317.13-220q42 0 71-29.12t29-70.88h-100v100Zm634.5 0v-100H760q0 41.76 29 70.88 29 29.12 71 29.12Z"/></symbol><symbol id="i-work" viewBox="0 -960 960 960"><path d="M142.15-114.02q-27.6 0-47.86-20.27-20.27-20.26-20.27-47.86v-472.83q0-27.7 20.27-48.03 20.26-20.34 47.86-20.34H314.5v-100q0-27.35 20.27-47.74 20.26-20.39 47.86-20.39h194.74q27.6 0 47.86 20.39 20.27 20.39 20.27 47.74v100h172.35q27.7 0 48.03 20.34 20.34 20.33 20.34 48.03v472.83q0 27.6-20.34 47.86-20.33 20.27-48.03 20.27h-675.7Zm240.48-609.33h194.74v-100H382.63v100Z"/></symbol><symbol id="i-redeem" viewBox="0 -960 960 960"><path d="M142.15-276.52v94.37h675.7v-94.37h-675.7Zm0-449.7H259.5q-4.76-9-7.88-22.42-3.12-13.42-3.12-24.58 0-48.18 33.84-81.9 33.83-33.73 80.99-33.73 31.11 0 57.55 15.62 26.45 15.62 41.69 39.86l17.93 27.67 17.93-27.67q16.24-25.24 41.64-40.36 25.39-15.12 54.45-15.12 49.15 0 83.06 33.29 33.92 33.29 33.92 82.78 0 10.56-2.5 21.68t-7.5 24.88h116.35q27.7 0 48.03 20.34 20.34 20.33 20.34 48.03v475.7q0 27.6-20.34 47.86-20.33 20.27-48.03 20.27h-675.7q-27.6 0-47.86-20.27-20.27-20.26-20.27-47.86v-475.7q0-27.7 20.27-48.03 20.26-20.34 47.86-20.34Zm0 337.2h675.7v-268.83H576.02l79.18 109.98q8 10.48 5.38 23.2-2.62 12.71-13.12 20.79-10.74 8.16-23.41 5.96-12.68-2.2-20.72-13.51L480-683.48 356.67-511.43q-7.8 11.31-20.22 13.51-12.42 2.2-23.19-6.04-10.98-8-13.6-20.71-2.62-12.72 5.38-23.2l79.42-109.98H142.15v268.83Zm222.22-331.2q22 0 37.5-15.5t15.5-37.5q0-21.76-15.5-37.38-15.5-15.62-37.5-15.62t-37.5 15.62q-15.5 15.62-15.5 37.38 0 22 15.5 37.5t37.5 15.5Zm230.26 0q22.95 0 38.48-15.5 15.52-15.5 15.52-37.5 0-21.76-15.52-37.38-15.53-15.62-38.48-15.62-21 0-36.5 15.62t-15.5 37.38q0 22 15.5 37.5t36.5 15.5Z"/></symbol><symbol id="i-edit" viewBox="0 -960 960 960"><path d="M148.09-114.02q-14.68 0-24.37-9.7-9.7-9.69-9.7-24.37v-76.82q0-13.68 5.6-26.73 5.6-13.06 14.79-22.25l554.13-553.37q8.24-8.48 19.84-13.22t24.08-4.74q11.47 0 22.95 4.74 11.48 4.74 21.2 12.98l51.89 51.17q9.24 9.72 13.48 21.32t4.24 23.31q0 11.72-4.74 23.7-4.74 11.98-12.98 20.46L274.37-134.41q-9.44 9.19-22.37 14.79-12.93 5.6-26.61 5.6h-77.3Zm587.08-578.91 40-39.77-41.24-41.47-40.23 40 41.47 41.24Z"/></symbol><symbol id="i-delete" viewBox="0 -960 960 960"><path d="M259.09-114.02q-28.45 0-48.41-19.89-19.96-19.89-19.96-48.24v-565.94h-11q-14.43 0-24.25-9.87t-9.82-24.37q0-14.5 9.82-24.19 9.82-9.7 24.25-9.7h164.21q0-14.67 9.83-24.49 9.82-9.81 24.24-9.81h203.76q14.42 0 24.25 9.95 9.82 9.96 9.82 24.35h164.45q14.43 0 24.25 9.87t9.82 24.37q0 14.5-9.82 24.2-9.82 9.69-24.25 9.69h-11v565.94q0 28.35-19.96 48.24t-48.41 19.89H259.09ZM396.1-266.24q13.66 0 22.76-9.25 9.1-9.26 9.1-22.66v-335.18q0-13.4-9.31-22.65-9.31-9.26-22.78-9.26-13.78 0-22.88 9.26-9.1 9.25-9.1 22.65v335.18q0 13.4 9.27 22.66 9.28 9.25 22.94 9.25Zm168.32 0q13.49 0 22.71-9.25 9.22-9.26 9.22-22.66v-335.18q0-13.4-9.37-22.65-9.37-9.26-22.93-9.26-13.57 0-22.79 9.26-9.22 9.25-9.22 22.65v335.18q0 13.4 9.44 22.66 9.44 9.25 22.94 9.25Z"/></symbol><symbol id="i-schedule" viewBox="0 -960 960 960"><path d="M515.63-493.54v-165.87q0-14.12-9.24-23.38-9.24-9.25-23.34-9.25t-23.39 9.25q-9.29 9.26-9.29 23.38v178.93q0 6.72 2.24 12.4 2.24 5.69 6.72 11.23l141.13 146.13Q610.48-300 624.9-300.5q14.43-.5 24.38-10.22 9.96-9.71 9.96-23.91t-9.96-24.15L515.63-493.54Zm-35.6 419.52q-83.46 0-157.51-31.95-74.05-31.94-129.32-87.21-55.28-55.26-87.23-129.3-31.95-74.03-31.95-157.49 0-83.46 32-157.54 32-74.07 87.2-129.27 55.2-55.2 129.25-87.32 74.05-32.12 157.53-32.12t157.53 32.12q74.05 32.12 129.25 87.32 55.2 55.2 87.32 129.25 32.12 74.05 32.12 157.53T854.1-322.47q-32.12 74.05-87.32 129.25-55.2 55.2-129.24 87.2t-157.51 32Z"/></symbol><symbol id="i-donut_large" viewBox="0 -960 960 960"><path d="M184.15-480q0 104.57 64.07 187.23 64.06 82.66 158.67 100.18 17.96 3.48 28.68 18.3 10.71 14.81 10.71 34.49 0 27.91-21.29 43.6-21.29 15.7-48.97 8.74-133.24-34.67-217.62-144.75Q74.02-342.28 74.02-480t84.38-247.79q84.38-110.08 217.62-144.75 27.68-6.96 48.97 8.74 21.29 15.69 21.29 43.6 0 19.68-10.71 34.49-10.72 14.82-28.68 18.3-94.61 17.52-158.67 100.18-64.07 82.66-64.07 187.23Zm583.87 288.78q-36.76 37.76-81.9 63.76-45.14 26-98.14 39-27.91 6.48-49.59-9.47-21.67-15.96-21.67-42.87 0-18.44 11.21-33.75 11.22-15.32 29.42-20.04 37.32-8.76 71.37-28.02 34.04-19.26 61.61-47.06 28.04-27.81 47.06-61.23 19.02-33.43 28.02-71.99 4.72-17.96 20.04-29.18 15.31-11.21 33.75-11.21 26.91 0 42.87 21.67 15.95 21.68 9.47 49.59-13 53-39.38 98.52-26.38 45.52-64.14 82.28Zm0-577.56q37.76 36.76 64.14 82.28 26.38 45.52 39.38 98.52 6.48 27.91-9.47 49.59-15.96 21.67-42.87 21.67-18.44 0-33.75-11.21-15.32-11.22-20.04-29.42-9-38.32-28.02-71.75-19.02-33.42-47.06-61.23-27.57-27.8-61.61-47.06-34.05-19.26-71.37-28.02-18.2-4.72-29.42-20.04-11.21-15.31-11.21-33.75 0-26.91 21.67-42.87 21.68-15.95 49.59-9.47 53 13 98.14 39t81.9 63.76Z"/></symbol><symbol id="i-history" viewBox="0 -960 960 960"><path d="M476.79-114.02q-143.21 0-246.03-95.86-102.83-95.86-115.02-236.58-1.72-13.46 7.86-23.64 9.57-10.18 24.23-10.42 13.69-.24 23.63 8.98 9.93 9.21 12.65 23.65 11.72 112.61 94.44 189.17 82.71 76.57 198.21 76.57 125.81 0 213.33-88.36 87.52-88.36 87.52-214.45 0-123.08-88.37-207.99-88.38-84.9-212.48-84.9-66.09 0-124.15 29.45-58.07 29.44-101.35 78.29h68.54q13.52 0 22.48 8.96t8.96 22.48q0 13.71-8.96 22.69T319.8-607H171.52q-14.67 0-24.37-9.7-9.69-9.69-9.69-24.37v-147.28q0-13.51 8.86-22.35 8.85-8.84 22.45-8.84t22.46 8.84q8.86 8.84 8.86 22.35v72.18q52.71-60.53 124.45-95.29 71.74-34.76 152.22-34.76 76.2 0 143.27 28.6 67.08 28.6 117.47 77.94 50.4 49.34 79.32 115.41Q845.74-558.2 845.74-482q0 76.2-28.92 143.27-28.92 67.07-79.32 116.91-50.39 49.84-117.47 78.82-67.07 28.98-143.24 28.98Zm35.64-379.92 113.28 110.99q9.77 9.75 9.77 22.7t-9.6 22.49q-9.6 9.72-22.14 9.72-12.53 0-22.13-9.72L459.76-457.61q-5.48-5.24-7.72-11.42-2.24-6.18-2.24-13.21V-651.8q0-13.52 8.96-22.36 8.95-8.84 22.45-8.84 13.51 0 22.37 8.84 8.85 8.84 8.85 22.36v157.86Z"/></symbol></svg>
+<header class="hero gutter">
+  <div class="inner">
+    <div class="hero-row">
+      <div class="brand"><span class="logo"><svg class="ic" aria-hidden="true"><use href="#i-account_balance_wallet"></use></svg></span><h1>รายรับรายจ่าย</h1></div>
+      <span class="status" id="status">กำลังโหลดข้อมูล…</span>
     </div>
-    <div class="month-nav">
-      <button type="button" id="prevMonth" aria-label="เดือนก่อน">‹</button>
-      <input type="month" id="monthPicker" aria-label="เลือกเดือน">
-      <button type="button" id="nextMonth" aria-label="เดือนถัดไป">›</button>
-    </div>
-  </header>
+    <div class="today" id="todayLine"></div>
+  </div>
+</header>
 
-  <p class="scope" id="scopeLine"></p>
-  <section class="summary" aria-label="สรุปตามตัวกรอง">
-    <div class="tile income"><span>รายรับ (บาท)</span><strong id="sumIncome">0.00</strong></div>
-    <div class="tile expense"><span>รายจ่าย (บาท)</span><strong id="sumExpense">0.00</strong></div>
-    <div class="tile" id="balTile"><span>คงเหลือ (บาท)</span><strong id="sumBalance">0.00</strong></div>
-  </section>
+<nav class="monthbar gutter" aria-label="เลือกเดือน">
+  <div class="inner month-nav">
+    <button type="button" id="prevMonth" aria-label="เดือนก่อน"><svg class="ic" aria-hidden="true"><use href="#i-chevron_left"></use></svg></button>
+    <label class="month-pick"><span id="monthLabel"></span><input type="month" id="monthPicker" aria-label="เลือกเดือน"></label>
+    <button type="button" id="nextMonth" aria-label="เดือนถัดไป"><svg class="ic" aria-hidden="true"><use href="#i-chevron_right"></use></svg></button>
+  </div>
+</nav>
 
-  <section class="panel">
-    <h2>จดด่วน</h2>
-    <form id="quickForm" class="quick-row" autocomplete="off">
-      <input type="text" id="quickText" maxlength="300" placeholder="เช่น กินกาแฟ 80" aria-label="พิมพ์รายการที่จะจด">
-      <button type="button" id="micBtn" class="icon-btn" aria-label="พูดแทนพิมพ์" title="พูดแทนพิมพ์" hidden>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0"></path><path d="M12 18v3"></path></svg>
-      </button>
-      <button type="submit" class="primary" id="quickSubmit">จด</button>
-    </form>
-    <p class="partial" id="partial" hidden></p>
-    <p class="hint">ใส่สิ่งที่จ่ายตามด้วยจำนวนเงิน จดหลายรายการพร้อมกันได้ เช่น "ข้าว 50 กาแฟ 65" ถ้าขึ้นต้นด้วย + หรือมีคำว่าเงินเดือน โบนัส ขายของ จะนับเป็นรายรับ ใส่ "เมื่อวาน" เพื่อจดย้อนหลังหนึ่งวัน</p>
-    <div class="actions" id="receiptRow" hidden>
-      <label class="file-btn">ถ่ายหรือแนบรูปใบเสร็จ<input type="file" id="receiptInput" accept="image/*" hidden></label>
-    </div>
-    <div class="ai-status" id="aiStatus" hidden><span id="aiStatusText"></span><button type="button" id="aiStop">หยุด</button></div>
-    <div class="draft" id="draftPanel" hidden>
-      <h3 id="draftTitle">ตรวจรายการก่อนบันทึก</h3>
-      <div id="draftList" style="display:flex;flex-direction:column;gap:8px"></div>
-      <div class="draft-total" id="draftTotal"></div>
-      <div class="actions">
-        <button type="button" class="primary" id="draftSave">บันทึกทั้งหมด</button>
-        <button type="button" id="draftCancel">ยกเลิก</button>
+<main class="inner gutter">
+  <div class="pane" data-pane="home">
+    <p class="scope" id="scopeLine"></p>
+    <section class="panel" aria-label="สรุปตามตัวกรอง">
+      <h2><svg class="ic" aria-hidden="true"><use href="#i-pie_chart"></use></svg>สรุปประจำเดือน</h2>
+      <div class="balance" id="balTile"><span>ยอดคงเหลือ (บาท)</span><strong id="sumBalance">0.00</strong></div>
+      <div class="summary">
+        <div class="tile income"><span><svg class="ic" aria-hidden="true"><use href="#i-trending_up"></use></svg>รายรับ</span><strong id="sumIncome">0.00</strong></div>
+        <div class="tile expense"><span><svg class="ic" aria-hidden="true"><use href="#i-trending_down"></use></svg>รายจ่าย</span><strong id="sumExpense">0.00</strong></div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="panel">
-    <h2 id="formTitle">เพิ่มรายการ</h2>
+    <section class="panel">
+      <div class="panel-head">
+        <h2><svg class="ic" aria-hidden="true"><use href="#i-bolt"></use></svg>จดด่วน</h2>
+        <button type="button" class="pill-btn" id="openForm"><svg class="ic" aria-hidden="true"><use href="#i-add"></use></svg>ฟอร์มละเอียด</button>
+      </div>
+      <form id="quickForm" class="quick-row" autocomplete="off">
+        <input type="text" id="quickText" maxlength="300" placeholder='เช่น "กินกาแฟ 80"' aria-label="พิมพ์รายการที่จะจด">
+        <button type="button" id="micBtn" class="icon-btn" aria-label="พูดแทนพิมพ์" title="พูดแทนพิมพ์" hidden><svg class="ic" aria-hidden="true"><use href="#i-mic"></use></svg></button>
+        <label class="icon-btn cam" id="receiptRow" title="ถ่ายหรือแนบรูปใบเสร็จ" hidden><svg class="ic" aria-hidden="true"><use href="#i-photo_camera"></use></svg><input type="file" id="receiptInput" accept="image/*" hidden aria-label="ถ่ายหรือแนบรูปใบเสร็จ"></label>
+        <button type="submit" class="icon-btn go" id="quickSubmit" aria-label="จด" title="จด"><svg class="ic" aria-hidden="true"><use href="#i-add"></use></svg></button>
+      </form>
+      <div class="qchips" id="qchips" aria-label="หมวดลัด"></div>
+      <p class="partial" id="partial" hidden></p>
+      <p class="hint">พิมพ์สิ่งที่จ่ายตามด้วยจำนวนเงิน จดหลายรายการพร้อมกันได้ เช่น "ข้าว 50 กาแฟ 65" ขึ้นต้นด้วย + หรือมีคำว่าเงินเดือน โบนัส ขายของ จะนับเป็นรายรับ ใส่ "เมื่อวาน" เพื่อจดย้อนหลัง</p>
+      <div class="ai-status" id="aiStatus" hidden><span id="aiStatusText"></span><button type="button" id="aiStop">หยุด</button></div>
+      <div class="draft" id="draftPanel" hidden>
+        <h3 id="draftTitle">ตรวจรายการก่อนบันทึก</h3>
+        <div id="draftList" style="display:flex;flex-direction:column;gap:8px"></div>
+        <div class="draft-total" id="draftTotal"></div>
+        <div class="actions">
+          <button type="button" class="primary" id="draftSave">บันทึกทั้งหมด</button>
+          <button type="button" id="draftCancel">ยกเลิก</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2><svg class="ic" aria-hidden="true"><use href="#i-format_list_bulleted"></use></svg>รายจ่ายตามหมวดหมู่</h2>
+        <span class="head-hint">กดชื่อหมวดเพื่อกางดู</span>
+      </div>
+      <p class="budget-total" id="budgetTotal" hidden></p>
+      <div id="breakdown" class="breakdown"></div>
+    </section>
+
+    <section class="panel">
+      <h2><svg class="ic" aria-hidden="true"><use href="#i-donut_large"></use></svg>สัดส่วนรายจ่าย</h2>
+      <div class="donut-wrap" id="donutWrap">
+        <div class="donut-box">
+          <svg id="donut" viewBox="0 0 200 200" role="img" aria-label="สัดส่วนรายจ่ายตามหมวดหมู่"></svg>
+          <div class="donut-center"><span>รายจ่ายรวม</span><strong id="donutTotal">0.00</strong></div>
+          <div class="dtip" id="donutTip" hidden></div>
+        </div>
+        <ul class="dlegend" id="donutLegend"></ul>
+      </div>
+      <p class="empty" id="donutEmpty" hidden>เมื่อบันทึกรายจ่าย จะเห็นสัดส่วนแต่ละหมวดเป็นวงกลมตรงนี้</p>
+    </section>
+
+    <details class="panel filters" id="filterPanel">
+      <summary><svg class="ic" aria-hidden="true"><use href="#i-tune"></use></svg><span>ตัวกรองข้อมูล</span><span class="f-badge" id="filterBadge" hidden></span></summary>
+      <div class="f-body">
+        <div class="grid">
+          <label>ค้นหาคำ<input type="search" id="fSearch" placeholder="เช่น spay หรือ กาแฟ"></label>
+          <label>ประเภท
+            <select id="filterType">
+              <option value="all">ทั้งหมด</option>
+              <option value="income">รายรับ</option>
+              <option value="expense">รายจ่าย</option>
+            </select>
+          </label>
+          <label>ตั้งแต่วันที่<input type="date" id="fFrom"></label>
+          <label>ถึงวันที่<input type="date" id="fTo"></label>
+          <label>จำนวนเงินตั้งแต่ (บาท)<input type="number" id="fMin" min="0" step="0.01" inputmode="decimal" placeholder="0"></label>
+          <label>ถึง (บาท)<input type="number" id="fMax" min="0" step="0.01" inputmode="decimal" placeholder="ไม่จำกัด"></label>
+        </div>
+        <div class="f-label">หมวดหมู่ <span>(ไม่เลือก = ทุกหมวด)</span></div>
+        <div class="chips" id="fCats"></div>
+        <div class="actions"><button type="button" id="fClear">ล้างตัวกรอง</button></div>
+        <p class="hint" id="filterNote"></p>
+      </div>
+    </details>
+
+    <section class="panel">
+      <div class="list-head">
+        <h2 id="listTitleWrap"><svg class="ic" aria-hidden="true"><use href="#i-calendar_today"></use></svg><span id="listTitle">รายการในเดือน</span></h2>
+        <span class="list-count" id="listCount"></span>
+      </div>
+      <ul id="txList" class="tx-list"></ul>
+      <p id="emptyMsg" class="empty" hidden>ยังไม่มีรายการในเดือนนี้ กดปุ่ม + เพื่อเพิ่มรายการแรก</p>
+    </section>
+  </div>
+
+  <div class="pane" data-pane="plan" hidden>
+    <section class="panel">
+      <div class="panel-head">
+        <h2><svg class="ic" aria-hidden="true"><use href="#i-savings"></use></svg>งบรายเดือน</h2>
+        <button type="button" id="budgetToggle"><svg class="ic" aria-hidden="true"><use href="#i-edit"></use></svg>ตั้งงบ</button>
+      </div>
+      <p class="hint">ตั้งงบต่อเดือนของแต่ละหมวด แล้วดูยอดใช้ไปเทียบงบได้ใน "รายจ่ายตามหมวดหมู่" ที่หน้าภาพรวม หมวดที่เกินงบจะเป็นสีแดง</p>
+      <ul class="items" id="budgetSummary"></ul>
+      <div class="sub-box" id="budgetEdit" hidden>
+        <p class="hint" style="margin:0">ใส่งบต่อเดือนของแต่ละหมวด เว้นว่างไว้ถ้าไม่ต้องการตั้งงบหมวดนั้น</p>
+        <div class="budget-grid" id="budgetGrid"></div>
+        <div class="actions">
+          <button type="button" class="primary" id="budgetSave">บันทึกงบ</button>
+          <button type="button" id="budgetCancel">ยกเลิก</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2><svg class="ic" aria-hidden="true"><use href="#i-credit_card"></use></svg>หนี้ที่ต้องจ่าย</h2>
+        <button type="button" id="debtToggle"><svg class="ic" aria-hidden="true"><use href="#i-add"></use></svg>เพิ่มหนี้</button>
+      </div>
+      <ul class="items" id="debtList"></ul>
+      <p class="empty" id="debtEmpty">ยังไม่ได้เพิ่มหนี้ กด "เพิ่มหนี้" แล้วใส่ยอดหนี้ทั้งหมด ระบบจะหักยอดให้ทุกครั้งที่จดรายจ่ายหมวดหนี้ที่มีคำค้นของหนี้ก้อนนั้น</p>
+      <form class="sub-box" id="debtForm" hidden autocomplete="off">
+        <div class="grid">
+          <label>ชื่อหนี้<input type="text" id="debtName" maxlength="40" required placeholder="เช่น SPayLater"></label>
+          <label>คำค้นในบันทึก<input type="text" id="debtKey" maxlength="30" required placeholder="เช่น spay"></label>
+          <label>ยอดหนี้ทั้งหมด (บาท)<input type="number" id="debtTotal" min="0.01" step="0.01" inputmode="decimal" required></label>
+          <label>เริ่มนับการจ่ายตั้งแต่<input type="date" id="debtStart" required></label>
+        </div>
+        <p class="hint" style="margin:0">ทุกรายการหมวด "หนี้" ที่มีคำค้นนี้ในบันทึก ตั้งแต่วันที่เริ่มนับ จะถูกหักจากยอดหนี้ จดด่วนว่า "หนี้ spay 500" ก็หักให้อัตโนมัติ</p>
+        <div class="actions">
+          <button type="submit" class="primary" id="debtSubmit">บันทึกหนี้</button>
+          <button type="button" id="debtCancel">ยกเลิก</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div class="pane" data-pane="stats" hidden>
+    <section class="panel">
+      <h2><svg class="ic" aria-hidden="true"><use href="#i-bar_chart"></use></svg>เทียบรายเดือน</h2>
+      <div class="legend"><span><i style="background:var(--bar-inc)"></i>รายรับ</span><span><i style="background:var(--bar)"></i>รายจ่าย</span><span id="mLegendBudget" hidden><i style="border-top:2px dashed var(--muted);height:0;border-radius:0"></i>งบรวมต่อเดือน</span></div>
+      <div class="mchart" id="mChart" role="img"></div>
+      <div class="mlabels" id="mLabels"></div>
+      <div class="stats">
+        <div>รายจ่ายเฉลี่ยต่อเดือน<strong id="avgExp">–</strong></div>
+        <div>รายรับเฉลี่ยต่อเดือน<strong id="avgInc">–</strong></div>
+      </div>
+      <p class="hint" id="mNote"></p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2><svg class="ic" aria-hidden="true"><use href="#i-schedule"></use></svg>รายการจดประจำ</h2>
+        <button type="button" id="recToggle"><svg class="ic" aria-hidden="true"><use href="#i-add"></use></svg>เพิ่มรายการประจำ</button>
+      </div>
+      <ul class="items" id="recList"></ul>
+      <p class="empty" id="recEmpty">ยังไม่มีรายการประจำ เช่น ค่า Spotify หรือค่าเช่าที่จ่ายทุกเดือน ตั้งไว้แล้วระบบจะจดให้เองเมื่อถึงวัน</p>
+      <form class="sub-box" id="recForm" hidden autocomplete="off">
+        <div class="grid">
+          <label>ประเภท
+            <select id="recType"><option value="expense">รายจ่าย</option><option value="income">รายรับ</option></select>
+          </label>
+          <label>จำนวนเงิน (บาท)<input type="number" id="recAmount" min="0.01" step="0.01" inputmode="decimal" required></label>
+          <label>หมวดหมู่<select id="recCat"></select></label>
+          <label id="recSubWrap" hidden>หมวดย่อย<select id="recSub"></select></label>
+          <label>บันทึก<input type="text" id="recNote" maxlength="100" required placeholder="เช่น spotify"></label>
+          <label>จดทุกวันที่<input type="number" id="recDay" min="1" max="31" step="1" required></label>
+          <label>เริ่มเดือน<input type="month" id="recStart" required></label>
+        </div>
+        <p class="hint" style="margin:0" id="recHint">ถ้าเดือนไหนมีไม่ถึงวันที่ตั้งไว้ จะจดในวันสุดท้ายของเดือนนั้น</p>
+        <div class="actions">
+          <button type="submit" class="primary" id="recSubmit">บันทึกรายการประจำ</button>
+          <button type="button" id="recCancel">ยกเลิก</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div class="pane" data-pane="data" hidden>
+    <section class="panel">
+      <h2><svg class="ic" aria-hidden="true"><use href="#i-folder_open"></use></svg>สำรองข้อมูล</h2>
+      <p class="hint" id="storageHint"></p>
+      <div class="actions">
+        <button type="button" id="exportJson">ส่งออก JSON</button>
+        <button type="button" id="exportCsv">ส่งออก CSV</button>
+        <label class="file-btn">นำเข้า JSON<input type="file" id="importJson" accept="application/json,.json" hidden></label>
+      </div>
+    </section>
+  </div>
+</main>
+
+<button type="button" class="fab" id="fab" aria-label="เพิ่มรายการ"><svg class="ic" aria-hidden="true"><use href="#i-add"></use></svg></button>
+
+<nav class="tabbar" aria-label="เมนูหลัก">
+  <div class="inner" role="tablist">
+    <button type="button" class="tab" role="tab" data-tab="home" aria-selected="true"><svg class="ic" aria-hidden="true"><use href="#i-home"></use></svg>ภาพรวม</button>
+    <button type="button" class="tab" role="tab" data-tab="plan" aria-selected="false"><svg class="ic" aria-hidden="true"><use href="#i-savings"></use></svg>งบ &amp; หนี้</button>
+    <button type="button" class="tab" role="tab" data-tab="stats" aria-selected="false"><svg class="ic" aria-hidden="true"><use href="#i-bar_chart"></use></svg>ประจำ/สถิติ</button>
+    <button type="button" class="tab" role="tab" data-tab="data" aria-selected="false"><svg class="ic" aria-hidden="true"><use href="#i-folder_open"></use></svg>ข้อมูล</button>
+  </div>
+</nav>
+
+<div class="sheet-wrap" id="sheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+    <div class="sheet-head">
+      <h2 id="formTitle">เพิ่มรายการ</h2>
+      <button type="button" id="sheetClose" aria-label="ปิด"><svg class="ic" aria-hidden="true"><use href="#i-close"></use></svg></button>
+    </div>
     <form id="txForm" autocomplete="off">
-      <div class="panel" style="padding:0;border:0;gap:12px">
+      <div style="display:flex;flex-direction:column;gap:14px">
         <div class="type-toggle" role="radiogroup" aria-label="ประเภท">
           <label><input type="radio" name="type" id="typeExpense" value="expense" checked>รายจ่าย</label>
           <label><input type="radio" name="type" id="typeIncome" value="income">รายรับ</label>
@@ -296,145 +545,11 @@ details.filters[open] summary::after { content: "▴"; }
         </div>
         <div class="actions">
           <button type="submit" class="primary" id="submitBtn">บันทึก</button>
-          <button type="button" id="cancelEdit" hidden>ยกเลิกแก้ไข</button>
+          <button type="button" id="cancelEdit">ยกเลิก</button>
         </div>
       </div>
     </form>
-  </section>
-
-  <section class="panel">
-    <div class="panel-head">
-      <h2>รายจ่ายตามหมวดหมู่</h2>
-      <button type="button" id="budgetToggle">ตั้งงบรายเดือน</button>
-    </div>
-    <p class="budget-total" id="budgetTotal" hidden></p>
-    <div id="breakdown" class="breakdown"></div>
-    <div class="sub-box" id="budgetEdit" hidden>
-      <p class="hint" style="margin:0">ใส่งบต่อเดือนของแต่ละหมวด เว้นว่างไว้ถ้าไม่ต้องการตั้งงบหมวดนั้น</p>
-      <div class="budget-grid" id="budgetGrid"></div>
-      <div class="actions">
-        <button type="button" class="primary" id="budgetSave">บันทึกงบ</button>
-        <button type="button" id="budgetCancel">ยกเลิก</button>
-      </div>
-    </div>
-  </section>
-
-  <section class="panel">
-    <h2>สัดส่วนรายจ่าย</h2>
-    <div class="donut-wrap" id="donutWrap">
-      <div class="donut-box">
-        <svg id="donut" viewBox="0 0 200 200" role="img" aria-label="สัดส่วนรายจ่ายตามหมวดหมู่"></svg>
-        <div class="donut-center"><span>รายจ่ายรวม</span><strong id="donutTotal">0.00</strong></div>
-        <div class="dtip" id="donutTip" hidden></div>
-      </div>
-      <ul class="dlegend" id="donutLegend"></ul>
-    </div>
-    <p class="empty" id="donutEmpty" hidden>เมื่อบันทึกรายจ่าย จะเห็นสัดส่วนแต่ละหมวดเป็นวงกลมตรงนี้</p>
-  </section>
-
-  <section class="panel">
-    <h2>เทียบรายเดือน</h2>
-    <div class="legend"><span><i style="background:var(--bar-inc)"></i>รายรับ</span><span><i style="background:var(--bar)"></i>รายจ่าย</span><span id="mLegendBudget" hidden><i style="border-top:2px dashed var(--muted);height:0;border-radius:0"></i>งบรวมต่อเดือน</span></div>
-    <div class="mchart" id="mChart" role="img"></div>
-    <div class="mlabels" id="mLabels"></div>
-    <div class="stats">
-      <div>รายจ่ายเฉลี่ยต่อเดือน<strong id="avgExp">–</strong></div>
-      <div>รายรับเฉลี่ยต่อเดือน<strong id="avgInc">–</strong></div>
-    </div>
-    <p class="hint" id="mNote"></p>
-  </section>
-
-  <section class="panel">
-    <div class="panel-head">
-      <h2>หนี้ที่ต้องจ่าย</h2>
-      <button type="button" id="debtToggle">เพิ่มหนี้</button>
-    </div>
-    <ul class="items" id="debtList"></ul>
-    <p class="empty" id="debtEmpty">ยังไม่ได้เพิ่มหนี้ กด "เพิ่มหนี้" แล้วใส่ยอดหนี้ทั้งหมด ระบบจะหักยอดให้ทุกครั้งที่จดรายจ่ายหมวดหนี้ที่มีคำค้นของหนี้ก้อนนั้น</p>
-    <form class="sub-box" id="debtForm" hidden autocomplete="off">
-      <div class="grid">
-        <label>ชื่อหนี้<input type="text" id="debtName" maxlength="40" required placeholder="เช่น SPayLater"></label>
-        <label>คำค้นในบันทึก<input type="text" id="debtKey" maxlength="30" required placeholder="เช่น spay"></label>
-        <label>ยอดหนี้ทั้งหมด (บาท)<input type="number" id="debtTotal" min="0.01" step="0.01" inputmode="decimal" required></label>
-        <label>เริ่มนับการจ่ายตั้งแต่<input type="date" id="debtStart" required></label>
-      </div>
-      <p class="hint" style="margin:0">ทุกรายการหมวด "หนี้" ที่มีคำค้นนี้ในบันทึก ตั้งแต่วันที่เริ่มนับ จะถูกหักจากยอดหนี้ จดด่วนว่า "หนี้ spay 500" ก็หักให้อัตโนมัติ</p>
-      <div class="actions">
-        <button type="submit" class="primary" id="debtSubmit">บันทึกหนี้</button>
-        <button type="button" id="debtCancel">ยกเลิก</button>
-      </div>
-    </form>
-  </section>
-
-  <details class="panel filters" id="filterPanel">
-    <summary><span>ตัวกรอง</span><span class="f-badge" id="filterBadge" hidden></span></summary>
-    <div class="f-body">
-      <div class="grid">
-        <label>ค้นหาคำ<input type="search" id="fSearch" placeholder="เช่น spay หรือ กาแฟ"></label>
-        <label>ประเภท
-          <select id="filterType">
-            <option value="all">ทั้งหมด</option>
-            <option value="income">รายรับ</option>
-            <option value="expense">รายจ่าย</option>
-          </select>
-        </label>
-        <label>ตั้งแต่วันที่<input type="date" id="fFrom"></label>
-        <label>ถึงวันที่<input type="date" id="fTo"></label>
-        <label>จำนวนเงินตั้งแต่ (บาท)<input type="number" id="fMin" min="0" step="0.01" inputmode="decimal" placeholder="0"></label>
-        <label>ถึง (บาท)<input type="number" id="fMax" min="0" step="0.01" inputmode="decimal" placeholder="ไม่จำกัด"></label>
-      </div>
-      <div class="f-label">หมวดหมู่ <span>(ไม่เลือก = ทุกหมวด)</span></div>
-      <div class="chips" id="fCats"></div>
-      <div class="actions"><button type="button" id="fClear">ล้างตัวกรอง</button></div>
-      <p class="hint" id="filterNote"></p>
-    </div>
-  </details>
-
-  <section class="panel">
-    <div class="list-head">
-      <h2 id="listTitle">รายการในเดือน</h2>
-      <span class="list-count" id="listCount"></span>
-    </div>
-    <ul id="txList" class="tx-list"></ul>
-    <p id="emptyMsg" class="empty" hidden>ยังไม่มีรายการในเดือนนี้ เพิ่มรายการแรกได้จากฟอร์มด้านบน</p>
-  </section>
-
-  <section class="panel">
-    <div class="panel-head">
-      <h2>รายการจดประจำ</h2>
-      <button type="button" id="recToggle">เพิ่มรายการประจำ</button>
-    </div>
-    <ul class="items" id="recList"></ul>
-    <p class="empty" id="recEmpty">ยังไม่มีรายการประจำ เช่น ค่า Spotify หรือค่าเช่าที่จ่ายทุกเดือน ตั้งไว้แล้วระบบจะจดให้เองเมื่อถึงวัน</p>
-    <form class="sub-box" id="recForm" hidden autocomplete="off">
-      <div class="grid">
-        <label>ประเภท
-          <select id="recType"><option value="expense">รายจ่าย</option><option value="income">รายรับ</option></select>
-        </label>
-        <label>จำนวนเงิน (บาท)<input type="number" id="recAmount" min="0.01" step="0.01" inputmode="decimal" required></label>
-        <label>หมวดหมู่<select id="recCat"></select></label>
-        <label id="recSubWrap" hidden>หมวดย่อย<select id="recSub"></select></label>
-        <label>บันทึก<input type="text" id="recNote" maxlength="100" required placeholder="เช่น spotify"></label>
-        <label>จดทุกวันที่<input type="number" id="recDay" min="1" max="31" step="1" required></label>
-        <label>เริ่มเดือน<input type="month" id="recStart" required></label>
-      </div>
-      <p class="hint" style="margin:0" id="recHint">ถ้าเดือนไหนมีไม่ถึงวันที่ตั้งไว้ จะจดในวันสุดท้ายของเดือนนั้น</p>
-      <div class="actions">
-        <button type="submit" class="primary" id="recSubmit">บันทึกรายการประจำ</button>
-        <button type="button" id="recCancel">ยกเลิก</button>
-      </div>
-    </form>
-  </section>
-
-  <section class="panel">
-    <h2>สำรองข้อมูล</h2>
-    <div class="actions">
-      <button type="button" id="exportJson">ส่งออก JSON</button>
-      <button type="button" id="exportCsv">ส่งออก CSV</button>
-      <label class="file-btn">นำเข้า JSON<input type="file" id="importJson" accept="application/json,.json" hidden></label>
-    </div>
-    <p class="hint" id="storageHint"></p>
-  </section>
+  </div>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
 
@@ -450,6 +565,26 @@ details.filters[open] summary::after { content: "▴"; }
     'อาหาร': ['ของคาว', 'ของหวาน', 'อาหารเสริม', 'วัตถุดิบ'],
     'เครื่องดื่ม': ['กาแฟ', 'ชา', 'น้ำหวาน', 'น้ำเปล่า'],
   };
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  function icon(name) {
+    const s = document.createElementNS(SVGNS, 'svg'); s.setAttribute('class', 'ic'); s.setAttribute('aria-hidden', 'true');
+    const u = document.createElementNS(SVGNS, 'use'); u.setAttribute('href', '#i-' + name); s.appendChild(u);
+    return s;
+  }
+  const CAT_ICON = {
+    'อาหาร': 'restaurant', 'เครื่องดื่ม': 'local_cafe', 'เดินทาง': 'directions_bus', 'ที่พัก/ค่าเช่า': 'house', 'สาธารณูปโภค': 'lightbulb',
+    'ช้อปปิ้ง': 'shopping_bag', 'สุขภาพ': 'medical_services', 'บันเทิง': 'movie', 'การศึกษา': 'school', 'เครื่องแต่งกาย': 'checkroom',
+    'เครื่องสำอาง': 'brush', 'น้ำหอม': 'spa', 'หนี้': 'credit_card', 'เงินเดือน': 'payments', 'งานเสริม': 'work', 'โบนัส': 'redeem',
+    'ดอกเบี้ย/ปันผล': 'savings',
+  };
+  // same fixed colour per category as the donut, so a category looks the same everywhere
+  const COLOR_SLOTS = ['อาหาร', 'เครื่องดื่ม', 'หนี้', 'เดินทาง', 'เครื่องสำอาง', 'ช้อปปิ้ง', 'บันเทิง', 'เครื่องแต่งกาย'];
+  const catColor = (c) => { const i = COLOR_SLOTS.indexOf(c); return i >= 0 ? `var(--s${i + 1})` : 'var(--s-rest)'; };
+  function catChip(c) {
+    const s = document.createElement('span'); s.className = 'cchip'; s.style.background = catColor(c);
+    s.appendChild(icon(CAT_ICON[c] || 'more_horiz'));
+    return s;
+  }
   const needsSub = (t) => !!SUBCATS[t.category] && !SUBCATS[t.category].includes(t.sub);
   const catLabel = (t) => (t.sub ? `${t.category} › ${t.sub}` : t.category);
   // shows and fills a sub-category select; required whenever the category has sub-categories
@@ -633,6 +768,7 @@ details.filters[open] summary::after { content: "▴"; }
 
   function render() {
     $('monthPicker').value = currentMonth;
+    $('monthLabel').textContent = monthFmt.format(isoToDate(currentMonth));
     renderToday();
     const f = readFilters();
     const range = !!(f.from || f.to);
@@ -664,6 +800,7 @@ details.filters[open] summary::after { content: "▴"; }
       : 'ยังไม่มีรายการในเดือนนี้ เพิ่มรายการแรกได้จากฟอร์มด้านบน';
     renderBreakdown(shown, expense, range);
     renderDonut(shown);
+    renderBudgetSummary();
     renderList(shown);
     renderMonths();
     renderDebts();
@@ -698,6 +835,29 @@ details.filters[open] summary::after { content: "▴"; }
     return ul;
   }
   const budgets = () => { const b = extra.settings.find((x) => x.id === 'budgets'); return (b && b.byCat) || {}; };
+  function renderBudgetSummary() {
+    const list = $('budgetSummary'); list.innerHTML = '';
+    const bud = budgets();
+    const spentBy = {};
+    for (const t of transactions) if (t.type === 'expense' && t.date.startsWith(currentMonth)) spentBy[t.category] = (spentBy[t.category] || 0) + t.amount;
+    for (const c of CATEGORIES.expense) {
+      if (!(bud[c] > 0)) continue;
+      const used = spentBy[c] || 0, over = used > bud[c];
+      const li = document.createElement('li');
+      const nm = document.createElement('div'); nm.className = 'cat'; nm.style.cssText = 'display:flex;align-items:center;gap:8px';
+      nm.append(catChip(c), c);
+      const v = document.createElement('div'); v.className = 'val' + (over ? ' over' : '');
+      v.textContent = `${fmt.format(used)} / ${fmt.format(bud[c])}`;
+      const tr = document.createElement('div'); tr.className = 'track';
+      const fl = document.createElement('div'); fl.className = 'fill' + (over ? ' over' : ''); fl.style.background = catColor(c);
+      fl.style.width = Math.min(used / bud[c], 1) * 100 + '%'; tr.appendChild(fl);
+      li.append(nm, v, tr); list.appendChild(li);
+    }
+    if (!list.children.length) {
+      const li = document.createElement('li'); li.className = 'empty'; li.style.display = 'block';
+      li.textContent = 'ยังไม่ได้ตั้งงบ กด "ตั้งงบ" เพื่อเริ่ม'; list.appendChild(li);
+    }
+  }
   function renderBreakdown(monthTx, total, range) {
     const box = $('breakdown');
     box.innerHTML = '';
@@ -737,8 +897,9 @@ details.filters[open] summary::after { content: "▴"; }
       const over = b && val > b;
       const row = document.createElement('div'); row.className = 'brow';
       const name = caretBtn(cat, openCats.has(cat), () => { openCats.has(cat) ? openCats.delete(cat) : openCats.add(cat); render(); });
+      name.insertBefore(catChip(cat), name.lastChild);
       const track = document.createElement('div'); track.className = 'track';
-      const fill = document.createElement('div'); fill.className = 'fill' + (over ? ' over' : '');
+      const fill = document.createElement('div'); fill.className = 'fill' + (over ? ' over' : ''); fill.style.background = catColor(cat);
       fill.style.width = (b ? Math.min(val / b, 1) : val / max) * 100 + '%';
       track.appendChild(fill);
       const v = document.createElement('span'); v.className = 'val' + (over ? ' over' : '');
@@ -753,7 +914,7 @@ details.filters[open] summary::after { content: "▴"; }
           const r2 = document.createElement('div'); r2.className = 'brow lvl2';
           const n2 = caretBtn(k, openSubs.has(key), () => { openSubs.has(key) ? openSubs.delete(key) : openSubs.add(key); render(); });
           const t2 = document.createElement('div'); t2.className = 'track';
-          const f2 = document.createElement('div'); f2.className = 'fill'; f2.style.width = (val ? x / val : 0) * 100 + '%';
+          const f2 = document.createElement('div'); f2.className = 'fill'; f2.style.background = catColor(cat); f2.style.width = (val ? x / val : 0) * 100 + '%';
           t2.appendChild(f2);
           const v2 = document.createElement('span'); v2.className = 'val';
           v2.textContent = `${fmt.format(x)} (${val ? Math.round((x / val) * 100) : 0}%)`;
@@ -1019,7 +1180,7 @@ details.filters[open] summary::after { content: "▴"; }
     const l = document.createElement('span'); l.className = 'grp-name';
     const c = document.createElement('span'); c.className = 'caret'; c.textContent = open ? '▾' : '▸';
     const n = document.createElement('span'); n.className = 'day-count'; n.textContent = ` · ${count} รายการ`;
-    l.append(c, label, n);
+    if (cls.includes('lvl1')) l.append(c, catChip(label), label, n); else l.append(c, label, n);
     const v = document.createElement('span'); v.className = 'amt ' + type;
     v.textContent = (type === 'income' ? '+' : '−') + fmt.format(total);
     btn.append(l, v); li.appendChild(btn);
@@ -1057,9 +1218,11 @@ details.filters[open] summary::after { content: "▴"; }
       btn.onclick = () => { dayOpen.set(date, !isOpen); render(); };
       const dd = document.createElement('span'); dd.className = 'day-date';
       const caret = document.createElement('span'); caret.className = 'caret'; caret.textContent = isOpen ? '▾' : '▸';
-      const prefix = date === today ? 'วันนี้ · ' : date === yesterday ? 'เมื่อวาน · ' : '';
+      const prefix = date === yesterday ? 'เมื่อวาน · ' : '';
       const cnt = document.createElement('span'); cnt.className = 'day-count'; cnt.textContent = ` · ${dayTx.length} รายการ`;
-      dd.append(caret, prefix + dayFmt.format(isoToDate(date)), cnt);
+      dd.append(caret, prefix + dayFmt.format(isoToDate(date)));
+      if (date === today) { const tp = document.createElement('span'); tp.className = 'today-pill'; tp.textContent = 'วันนี้'; dd.appendChild(tp); }
+      dd.appendChild(cnt);
       const sum = document.createElement('span'); sum.className = 'day-sum';
       if (exp) { const e = document.createElement('span'); e.className = 'exp'; e.textContent = `จ่าย ${fmt.format(exp)}`; sum.appendChild(e); }
       if (inc) { const i = document.createElement('span'); i.className = 'inc'; i.textContent = `รับ ${fmt.format(inc)}`; sum.appendChild(i); }
@@ -1114,7 +1277,7 @@ details.filters[open] summary::after { content: "▴"; }
     $('formTitle').textContent = 'แก้ไขรายการ';
     $('submitBtn').textContent = 'บันทึกการแก้ไข';
     $('cancelEdit').hidden = false;
-    $('txForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    openSheet();
     $('amount').focus({ preventScroll: true });
   }
 
@@ -1138,14 +1301,40 @@ details.filters[open] summary::after { content: "▴"; }
       await putTx(tx);
       toast(existing ? 'แก้ไขรายการแล้ว' : 'บันทึกรายการแล้ว');
       currentMonth = tx.date.slice(0, 7);
-      resetForm(); render();
+      resetForm(); closeSheet(); render();
     } catch (err) {
       toast(err && err.code === 'permission_denied' ? 'บัญชีนี้ไม่มีสิทธิ์บันทึกข้อมูลในหน้านี้' : 'บันทึกไม่สำเร็จ ลองอีกครั้ง');
     } finally { $('submitBtn').disabled = false; }
   });
 
   document.querySelectorAll('input[name="type"]').forEach((r) => r.addEventListener('change', () => fillCategories(selectedType())));
-  $('cancelEdit').onclick = resetForm;
+  function openSheet() { $('sheet').hidden = false; setTimeout(() => $('amount').focus({ preventScroll: true }), 30); }
+  function closeSheet() { $('sheet').hidden = true; }
+  $('cancelEdit').onclick = () => { resetForm(); closeSheet(); };
+  $('sheetClose').onclick = () => { resetForm(); closeSheet(); };
+  $('sheet').addEventListener('click', (e) => { if (e.target === $('sheet')) { resetForm(); closeSheet(); } });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('sheet').hidden) { resetForm(); closeSheet(); } });
+  $('fab').onclick = () => { resetForm(); openSheet(); };
+  $('openForm').onclick = () => { resetForm(); openSheet(); };
+
+  // tabs; the last one viewed is remembered in this browser only
+  function showTab(name) {
+    document.querySelectorAll('.pane').forEach((p) => { p.hidden = p.dataset.pane !== name; });
+    document.querySelectorAll('.tab').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
+    try { localStorage.setItem('pakorn-tab', name); } catch { /* optional */ }
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('.tab').forEach((b) => { b.onclick = () => showTab(b.dataset.tab); });
+  try { const t = localStorage.getItem('pakorn-tab'); if (t && document.querySelector(`.pane[data-pane="${t}"]`)) showTab(t); } catch { /* start on home */ }
+
+  // shortcut chips fill the quick box with a word, ready for the amount
+  [['กาแฟ', 'เครื่องดื่ม'], ['ข้าว', 'อาหาร'], ['ชา', 'เครื่องดื่ม'], ['แท็กซี่', 'เดินทาง'], ['ช้อป', 'ช้อปปิ้ง'], ['หนี้', 'หนี้']].forEach(([word, cat]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'qchip';
+    const dot = document.createElement('span'); dot.className = 'dot'; dot.style.background = catColor(cat); dot.appendChild(icon(CAT_ICON[cat] || 'more_horiz'));
+    b.append(dot, word);
+    b.onclick = () => { $('quickText').value = word + ' '; $('quickText').focus(); };
+    $('qchips').appendChild(b);
+  });
   $('category').addEventListener('change', () => fillSub($('subcat'), $('subWrap'), $('category').value));
   [...new Set([...CATEGORIES.expense, ...CATEGORIES.income])].forEach((c, i) => {
     const lab = document.createElement('label'); lab.className = 'chip';
@@ -1237,6 +1426,7 @@ details.filters[open] summary::after { content: "▴"; }
     }
   } catch { /* start with no filters */ }
 
+  $('monthPicker').addEventListener('click', (e) => { try { e.target.showPicker(); } catch { /* the native tap still opens it */ } });
   const goMonth = (ym) => { currentMonth = ym; $('fFrom').value = ''; $('fTo').value = ''; if (!editingId) resetForm(); render(); };
   $('prevMonth').onclick = () => goMonth(shiftMonth(currentMonth, -1));
   $('nextMonth').onclick = () => goMonth(shiftMonth(currentMonth, 1));
