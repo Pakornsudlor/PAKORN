@@ -186,6 +186,20 @@ h2 .ic { color: var(--accent); }
 .dlegend .pc { font-family: var(--font-num); font-size: .82rem; color: var(--muted); text-align: right; }
 
 /* month compare */
+.seg { display: inline-flex; background: var(--soft); border-radius: 999px; padding: 3px; gap: 2px; }
+.seg button { border: 0; background: none; border-radius: 999px; padding: 4px 12px; font-size: .8rem; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--text); font-weight: 500; box-shadow: var(--shadow); }
+.lchart { position: relative; height: 220px; touch-action: pan-y; }
+.lchart svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.lchart .grid-l { stroke: var(--border); stroke-width: 1; }
+.lchart .axis-t { fill: var(--muted); font-size: 11px; font-family: var(--font-num); }
+.lchart .line { fill: none; stroke: var(--expense); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.lchart .area { fill: var(--expense); opacity: .1; }
+.lchart .dot { fill: var(--expense); stroke: var(--surface); stroke-width: 2; }
+.lchart .cross { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.ltip { position: absolute; top: 4px; z-index: 2; pointer-events: none; background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 6px 10px; font-size: .8rem; box-shadow: 0 6px 18px rgba(0,0,0,.14); white-space: nowrap; transform: translateX(-50%); }
+.ltip b { display: block; font-family: var(--font-num); font-weight: 600; font-size: .9rem; }
 .mchart { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; height: 160px; align-items: end; border-bottom: 1px solid var(--border); }
 .mcol { display: flex; justify-content: center; align-items: flex-end; gap: 3px; height: 100%; }
 .mbar { width: 40%; max-width: 22px; border-radius: 6px 6px 0 0; min-height: 1px; }
@@ -429,6 +443,25 @@ details.filters[open] summary::after { content: "ซ่อน ▴"; }
       </div>
       <ul id="txList" class="tx-list"></ul>
       <p id="emptyMsg" class="empty" hidden>ยังไม่มีรายการในเดือนนี้ กดปุ่ม + เพื่อเพิ่มรายการแรก</p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2><svg class="ic" aria-hidden="true"><use href="#i-trending_up"></use></svg><span id="lineTitle">การใช้เงินรายวัน</span></h2>
+        <div class="seg" role="group" aria-label="รูปแบบกราฟ">
+          <button type="button" id="lineDaily" aria-pressed="true">รายวัน</button>
+          <button type="button" id="lineCum" aria-pressed="false">สะสม</button>
+        </div>
+      </div>
+      <div class="lchart" id="lchart">
+        <svg id="lsvg" role="img" aria-label="กราฟการใช้เงินรายวัน"></svg>
+        <div class="ltip" id="ltip" hidden></div>
+      </div>
+      <p class="empty" id="lineEmpty" hidden>ยังไม่มีรายจ่ายในช่วงนี้ เมื่อจดรายจ่าย จะเห็นเส้นการใช้เงินแต่ละวันตรงนี้</p>
+      <div class="stats" id="lineStats">
+        <div>ใช้มากที่สุด<strong id="lMax">–</strong></div>
+        <div>เฉลี่ยต่อวัน<strong id="lAvg">–</strong></div>
+      </div>
     </section>
   </div>
 
@@ -823,6 +856,7 @@ details.filters[open] summary::after { content: "ซ่อน ▴"; }
     renderDonut(shown);
     renderBudgetSummary();
     renderList(shown);
+    renderLine(shown, range, f);
     renderMonths();
     renderDebts();
     renderRecurring();
@@ -1009,6 +1043,120 @@ details.filters[open] summary::after { content: "ซ่อน ▴"; }
       rows.push(li); legend.appendChild(li);
     });
     svg.setAttribute('aria-label', 'สัดส่วนรายจ่าย: ' + segs.map((g) => `${g.name} ${Math.round((g.value / total) * 100)}%`).join(', '));
+  }
+
+  // ---------- daily spending line ----------
+  let lineMode = 'daily';
+  try { if (localStorage.getItem('pakorn-line') === 'cum') lineMode = 'cum'; } catch { /* default daily */ }
+  let lineArgs = null;
+  // a round step (1, 2 or 5 × 10^n) giving about four gridlines above zero
+  function niceStep(v) {
+    const raw = Math.max(v, 1) / 4, p = Math.pow(10, Math.floor(Math.log10(raw)));
+    for (const m of [1, 2, 5, 10]) if (m * p >= raw) return m * p;
+    return 10 * p;
+  }
+  const int0 = new Intl.NumberFormat('th-TH', { maximumFractionDigits: 0 });
+  function renderLine(shown, range, f) {
+    lineArgs = [shown, range, f];
+    const svg = $('lsvg'), tip = $('ltip'), box = $('lchart');
+    svg.innerHTML = ''; tip.hidden = true;
+    const exp = shown.filter((t) => t.type === 'expense');
+    // the days on the x axis: the whole selected month, or the filtered date range
+    let start, end;
+    if (range) {
+      const ds = exp.map((t) => t.date).sort();
+      start = f.from || ds[0] || todayISO(); end = f.to || ds[ds.length - 1] || start;
+    } else { start = currentMonth + '-01'; end = `${currentMonth}-${String(daysIn(currentMonth)).padStart(2, '0')}`; }
+    const days = [];
+    for (let d = isoToDate(start); days.length < 93; d.setDate(d.getDate() + 1)) {
+      const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      if (iso > end) break; days.push(iso);
+    }
+    const today = todayISO();
+    const byDay = {};
+    for (const t of exp) byDay[t.date] = (byDay[t.date] || 0) + t.amount;
+    // days after today have not happened yet, so the line stops at today
+    const upto = days.filter((d) => d <= today).length;
+    let run = 0;
+    const daily = days.map((d) => byDay[d] || 0);
+    const vals = daily.map((v, i) => { run += v; return i < upto ? (lineMode === 'cum' ? run : v) : null; });
+    const total = daily.slice(0, upto).reduce((a, v) => a + v, 0);
+    $('lineTitle').textContent = lineMode === 'cum' ? 'การใช้เงินสะสม' : 'การใช้เงินรายวัน';
+    $('lineDaily').setAttribute('aria-pressed', String(lineMode === 'daily'));
+    $('lineCum').setAttribute('aria-pressed', String(lineMode === 'cum'));
+    const has = total > 0 && upto > 0;
+    box.hidden = !has; $('lineStats').hidden = !has; $('lineEmpty').hidden = has;
+    if (!has) return;
+    let maxI = 0; daily.forEach((v, i) => { if (i < upto && v > daily[maxI]) maxI = i; });
+    $('lMax').textContent = `${fmt.format(daily[maxI])} (${dateFmt.format(isoToDate(days[maxI]))})`;
+    $('lAvg').textContent = fmt.format(total / upto);
+
+    const W = Math.max(box.clientWidth, 260), H = box.clientHeight || 220;
+    const M = { l: 46, r: 10, t: 16, b: 26 };
+    const pw = W - M.l - M.r, ph = H - M.t - M.b;
+    const vmax = Math.max(...vals.filter((v) => v !== null));
+    const stepY = niceStep(vmax), nTicks = Math.max(1, Math.ceil(vmax / stepY)), top = stepY * nTicks;
+    const x = (i) => M.l + (days.length === 1 ? pw / 2 : (i / (days.length - 1)) * pw);
+    const y = (v) => M.t + ph - (v / top) * ph;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const el = (tag, attrs, text) => {
+      const n = document.createElementNS(SVGNS, tag);
+      for (const k in attrs) n.setAttribute(k, attrs[k]);
+      if (text !== undefined) n.textContent = text;
+      svg.appendChild(n); return n;
+    };
+    for (let k = 0; k <= nTicks; k++) {
+      const v = stepY * k, yy = y(v);
+      el('line', { x1: M.l, x2: W - M.r, y1: yy, y2: yy, class: 'grid-l' });
+      el('text', { x: M.l - 6, y: yy + 4, 'text-anchor': 'end', class: 'axis-t' }, int0.format(v));
+    }
+    // x labels: day numbers for a month, short dates for a custom range
+    const step = days.length <= 10 ? 1 : days.length <= 31 ? 5 : Math.ceil(days.length / 6);
+    days.forEach((d, i) => {
+      const isMonth = !range;
+      const show = isMonth ? (i === 0 || (i + 1) % step === 0 || i === days.length - 1) && !(i === days.length - 2 && (i + 1) % step === 0) : (i % step === 0 || i === days.length - 1);
+      if (!show) return;
+      el('text', { x: x(i), y: H - 6, 'text-anchor': 'middle', class: 'axis-t' }, isMonth ? String(Number(d.slice(8))) : dateFmt.format(isoToDate(d)));
+    });
+    const pts = vals.map((v, i) => (v === null ? null : [x(i), y(v)])).filter(Boolean);
+    const line = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+    el('path', { d: `${line} L${pts[pts.length - 1][0].toFixed(1)} ${y(0)} L${pts[0][0].toFixed(1)} ${y(0)} Z`, class: 'area' });
+    el('path', { d: line, class: 'line' });
+    const last = pts[pts.length - 1];
+    el('circle', { cx: last[0], cy: last[1], r: 4, class: 'dot' });
+    // hover / touch: crosshair, marker and a tooltip for the nearest day
+    const cross = el('line', { y1: M.t, y2: M.t + ph, class: 'cross', visibility: 'hidden' });
+    const mark = el('circle', { r: 5, class: 'dot', visibility: 'hidden' });
+    const hit = el('rect', { x: M.l, y: 0, width: pw, height: H, fill: 'transparent' });
+    const showAt = (clientX) => {
+      const r = svg.getBoundingClientRect();
+      const px = ((clientX - r.left) / r.width) * W;
+      const i = Math.max(0, Math.min(upto - 1, Math.round(((px - M.l) / pw) * (days.length - 1))));
+      const cx = x(i), cy = y(vals[i]);
+      cross.setAttribute('x1', cx); cross.setAttribute('x2', cx); cross.setAttribute('visibility', 'visible');
+      mark.setAttribute('cx', cx); mark.setAttribute('cy', cy); mark.setAttribute('visibility', 'visible');
+      tip.innerHTML = '';
+      tip.append(dayFmt.format(isoToDate(days[i])));
+      const b = document.createElement('b');
+      b.textContent = lineMode === 'cum' ? `สะสม ${fmt.format(vals[i])} บาท` : `จ่าย ${fmt.format(daily[i])} บาท`;
+      tip.appendChild(b);
+      // keep the tooltip beside the crosshair, on the side away from it, so the line under it stays visible
+      const sx = (cx / W) * r.width, right = sx < r.width / 2;
+      tip.style.left = (right ? sx + 12 : sx - 12) + 'px';
+      tip.style.transform = right ? 'none' : 'translateX(-100%)';
+      tip.hidden = false;
+    };
+    const hide = () => { tip.hidden = true; cross.setAttribute('visibility', 'hidden'); mark.setAttribute('visibility', 'hidden'); };
+    hit.addEventListener('pointermove', (e) => showAt(e.clientX));
+    hit.addEventListener('pointerdown', (e) => showAt(e.clientX));
+    hit.addEventListener('pointerleave', hide);
+    svg.setAttribute('aria-label', `${lineMode === 'cum' ? 'การใช้เงินสะสม' : 'การใช้เงินรายวัน'} ${days.length} วัน รวม ${fmt.format(total)} บาท สูงสุด ${fmt.format(daily[maxI])} บาท วันที่ ${dateFmt.format(isoToDate(days[maxI]))}`);
+  }
+  $('lineDaily').onclick = () => { lineMode = 'daily'; try { localStorage.setItem('pakorn-line', 'daily'); } catch { /* optional */ } if (lineArgs) renderLine(...lineArgs); };
+  $('lineCum').onclick = () => { lineMode = 'cum'; try { localStorage.setItem('pakorn-line', 'cum'); } catch { /* optional */ } if (lineArgs) renderLine(...lineArgs); };
+  if (window.ResizeObserver) {
+    let lastW = 0;
+    new ResizeObserver((es) => { const w = Math.round(es[0].contentRect.width); if (w && w !== lastW) { lastW = w; if (lineArgs) renderLine(...lineArgs); } }).observe($('lchart'));
   }
 
   // ---------- month comparison ----------
