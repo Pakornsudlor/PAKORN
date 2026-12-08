@@ -200,6 +200,17 @@ h2 .ic { color: var(--accent); }
 .ltip { position: absolute; top: 4px; z-index: 2; pointer-events: none; background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
   padding: 6px 10px; font-size: .8rem; box-shadow: 0 6px 18px rgba(0,0,0,.14); white-space: nowrap; transform: translateX(-50%); }
 .ltip b { display: block; font-family: var(--font-num); font-weight: 600; font-size: .9rem; }
+.lchart .cline { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.lchart .cdot { stroke: var(--surface); stroke-width: 2; }
+.ctip { min-width: 150px; }
+.ctip .row { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 6px; align-items: center; font-size: .78rem; }
+.ctip .row i { width: 10px; height: 10px; border-radius: 3px; }
+.ctip .row span:last-child { font-family: var(--font-num); font-weight: 500; }
+.ctip .tot { border-top: 1px solid var(--border); margin-top: 4px; padding-top: 4px; }
+.clegend { display: flex; flex-wrap: wrap; gap: 6px; }
+.clegend button { border: 1px solid var(--border); background: var(--surface); border-radius: 999px; padding: 3px 10px 3px 6px; font-size: .78rem; display: inline-flex; align-items: center; gap: 6px; }
+.clegend button i { width: 12px; height: 12px; border-radius: 4px; }
+.clegend button[aria-pressed="false"] { opacity: .45; text-decoration: line-through; }
 .mchart { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; height: 160px; align-items: end; border-bottom: 1px solid var(--border); }
 .mcol { display: flex; justify-content: center; align-items: flex-end; gap: 3px; height: 100%; }
 .mbar { width: 40%; max-width: 22px; border-radius: 6px 6px 0 0; min-height: 1px; }
@@ -462,6 +473,24 @@ details.filters[open] summary::after { content: "ซ่อน ▴"; }
         <div>ใช้มากที่สุด<strong id="lMax">–</strong></div>
         <div>เฉลี่ยต่อวัน<strong id="lAvg">–</strong></div>
       </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2><svg class="ic" aria-hidden="true"><use href="#i-format_list_bulleted"></use></svg>รายจ่ายแต่ละหมวด</h2>
+        <div class="seg" role="group" aria-label="ความละเอียดของกราฟ">
+          <button type="button" data-g="week" aria-pressed="false">สัปดาห์</button>
+          <button type="button" data-g="month" aria-pressed="true">เดือน</button>
+          <button type="button" data-g="year" aria-pressed="false">ปี</button>
+        </div>
+      </div>
+      <div class="lchart" id="cchart">
+        <svg id="csvg" role="img" aria-label="กราฟเส้นรายจ่ายแต่ละหมวด"></svg>
+        <div class="ltip ctip" id="ctip" hidden></div>
+      </div>
+      <div class="clegend" id="clegend" aria-label="กดเพื่อซ่อนหรือแสดงหมวด"></div>
+      <p class="hint" id="cnote"></p>
+      <p class="empty" id="cEmpty" hidden>ยังไม่มีรายจ่ายในช่วงนี้ เมื่อจดรายจ่าย จะเห็นเส้นของแต่ละหมวดตรงนี้</p>
     </section>
   </div>
 
@@ -857,6 +886,7 @@ details.filters[open] summary::after { content: "ซ่อน ▴"; }
     renderBudgetSummary();
     renderList(shown);
     renderLine(shown, range, f);
+    catArgs = [f]; renderCatLines(f);
     renderMonths();
     renderDebts();
     renderRecurring();
@@ -1157,6 +1187,147 @@ details.filters[open] summary::after { content: "ซ่อน ▴"; }
   if (window.ResizeObserver) {
     let lastW = 0;
     new ResizeObserver((es) => { const w = Math.round(es[0].contentRect.width); if (w && w !== lastW) { lastW = w; if (lineArgs) renderLine(...lineArgs); } }).observe($('lchart'));
+  }
+
+  // ---------- category lines by week / month / year ----------
+  let catGrain = 'month';
+  try { const g = localStorage.getItem('pakorn-catline'); if (['week', 'month', 'year'].includes(g)) catGrain = g; } catch { /* default month */ }
+  const hiddenSeries = new Set();
+  const REST_NAME = 'หมวดอื่นๆ';
+  const monShort = new Intl.DateTimeFormat('th-TH', { month: 'short', year: '2-digit' });
+  const yearFmt = new Intl.DateTimeFormat('th-TH', { year: 'numeric' });
+  const isoOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const weekStartIso = (iso) => { const d = isoToDate(iso); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return isoOf(d); };
+  function renderCatLines(f) {
+    const svg = $('csvg'), tip = $('ctip'), box = $('cchart');
+    svg.innerHTML = ''; tip.hidden = true;
+    document.querySelectorAll('[data-g]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.g === catGrain)));
+    // expenses with the non-date filters applied; the time span comes from the grain instead
+    const exp = transactions.filter((t) => t.type === 'expense'
+      && (!catSel.size || catSel.has(t.category))
+      && (f.min === null || t.amount >= f.min) && (f.max === null || t.amount <= f.max)
+      && (!f.q || ((t.note || '') + ' ' + t.category + ' ' + (t.sub || '')).toLowerCase().includes(f.q)));
+    const today = todayISO();
+    const monthEnd = `${currentMonth}-${String(daysIn(currentMonth)).padStart(2, '0')}`;
+    const endIso = monthEnd < today ? monthEnd : today;
+    let buckets = [], keyOf, label, note;
+    if (catGrain === 'week') {
+      const last = isoToDate(weekStartIso(endIso));
+      for (let i = 11; i >= 0; i--) { const d = new Date(last); d.setDate(d.getDate() - 7 * i); buckets.push(isoOf(d)); }
+      keyOf = (t) => weekStartIso(t.date);
+      label = (k) => dateFmt.format(isoToDate(k));
+      note = `12 สัปดาห์ถึงสัปดาห์ของ ${dateFmt.format(isoToDate(endIso))} (สัปดาห์เริ่มวันจันทร์ ป้ายบอกวันแรกของสัปดาห์)`;
+    } else if (catGrain === 'month') {
+      for (let i = 11; i >= 0; i--) buckets.push(shiftMonth(currentMonth, -i));
+      keyOf = (t) => t.date.slice(0, 7);
+      label = (k) => monShort.format(isoToDate(k));
+      note = `12 เดือนถึง${monthFmt.format(isoToDate(currentMonth))}`;
+    } else {
+      const endY = Number(currentMonth.slice(0, 4));
+      const firstY = Math.min(endY, ...exp.map((t) => Number(t.date.slice(0, 4))));
+      for (let y = Math.max(firstY, endY - 9); y <= endY; y++) buckets.push(String(y));
+      keyOf = (t) => t.date.slice(0, 4);
+      label = (k) => yearFmt.format(new Date(Number(k), 0, 1)).replace(/^พ\.ศ\.\s*/, '');
+      note = buckets.length === 1 ? 'มีข้อมูลปีเดียว เมื่อจดข้ามปีจะเห็นเป็นเส้น' : `${buckets.length} ปีล่าสุดที่มีข้อมูล`;
+    }
+    const idx = new Map(buckets.map((k, i) => [k, i]));
+    // series: one per colour slot; every other category folds into one grey line
+    const series = new Map();
+    for (const t of exp) {
+      const i = idx.get(keyOf(t)); if (i === undefined) continue;
+      const name = COLOR_SLOTS.includes(t.category) ? t.category : REST_NAME;
+      if (!series.has(name)) series.set(name, { name, color: name === REST_NAME ? 'var(--s-rest)' : catColor(name), vals: buckets.map(() => 0), parts: new Set() });
+      const sr = series.get(name); sr.vals[i] += t.amount; sr.parts.add(t.category);
+    }
+    const list = [...series.values()].sort((a, b) => (COLOR_SLOTS.indexOf(a.name) + 99) % 99 - (COLOR_SLOTS.indexOf(b.name) + 99) % 99);
+    const has = list.length > 0;
+    box.hidden = !has; $('clegend').hidden = !has; $('cEmpty').hidden = has; $('cnote').textContent = has ? note : '';
+    // legend doubles as the show/hide control
+    const lg = $('clegend'); lg.innerHTML = '';
+    for (const sr of list) {
+      const b = document.createElement('button'); b.type = 'button';
+      b.setAttribute('aria-pressed', String(!hiddenSeries.has(sr.name)));
+      const sw = document.createElement('i'); sw.style.background = sr.color;
+      b.append(sw, sr.name === REST_NAME && sr.parts.size ? `${REST_NAME} (${[...sr.parts].join(', ')})` : sr.name);
+      b.onclick = () => { hiddenSeries.has(sr.name) ? hiddenSeries.delete(sr.name) : hiddenSeries.add(sr.name); renderCatLines(f); };
+      lg.appendChild(b);
+    }
+    if (!has) return;
+    const vis = list.filter((sr) => !hiddenSeries.has(sr.name));
+    const W = Math.max(box.clientWidth, 260), H = box.clientHeight || 220;
+    const M = { l: 50, r: 12, t: 16, b: 26 };
+    const pw = W - M.l - M.r, ph = H - M.t - M.b;
+    const vmax = Math.max(1, ...vis.flatMap((sr) => sr.vals));
+    const stepY = niceStep(vmax), nTicks = Math.max(1, Math.ceil(vmax / stepY)), top = stepY * nTicks;
+    const n = buckets.length;
+    const x = (i) => M.l + (n === 1 ? pw / 2 : (i / (n - 1)) * pw);
+    const y = (v) => M.t + ph - (v / top) * ph;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const el = (tag, attrs, text) => {
+      const e = document.createElementNS(SVGNS, tag);
+      for (const k in attrs) e.setAttribute(k, attrs[k]);
+      if (text !== undefined) e.textContent = text;
+      svg.appendChild(e); return e;
+    };
+    for (let k = 0; k <= nTicks; k++) {
+      const yy = y(stepY * k);
+      el('line', { x1: M.l, x2: W - M.r, y1: yy, y2: yy, class: 'grid-l' });
+      el('text', { x: M.l - 6, y: yy + 4, 'text-anchor': 'end', class: 'axis-t' }, int0.format(stepY * k));
+    }
+    const every = Math.ceil(n / 6);
+    buckets.forEach((k, i) => {
+      if ((n - 1 - i) % every) return;  // always label the latest bucket
+      el('text', { x: x(i), y: H - 6, 'text-anchor': 'middle', class: 'axis-t' }, label(k));
+    });
+    for (const sr of vis) {
+      if (n === 1) { el('circle', { cx: x(0), cy: y(sr.vals[0]), r: 5, class: 'cdot', fill: sr.color }); continue; }
+      el('path', { d: sr.vals.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join(' '), class: 'cline', stroke: sr.color });
+    }
+    // hover / touch: one crosshair, a dot on every visible line, and a tooltip listing them
+    const cross = el('line', { y1: M.t, y2: M.t + ph, class: 'cross', visibility: 'hidden' });
+    const dots = vis.map((sr) => el('circle', { r: 4.5, class: 'cdot', fill: sr.color, visibility: 'hidden' }));
+    const hit = el('rect', { x: M.l - 8, y: 0, width: pw + 16, height: H, fill: 'transparent' });
+    const showAt = (clientX) => {
+      const r = svg.getBoundingClientRect();
+      const px = ((clientX - r.left) / r.width) * W;
+      const i = n === 1 ? 0 : Math.max(0, Math.min(n - 1, Math.round(((px - M.l) / pw) * (n - 1))));
+      const cx = x(i);
+      cross.setAttribute('x1', cx); cross.setAttribute('x2', cx); cross.setAttribute('visibility', 'visible');
+      vis.forEach((sr, j) => { dots[j].setAttribute('cx', cx); dots[j].setAttribute('cy', y(sr.vals[i])); dots[j].setAttribute('visibility', 'visible'); });
+      tip.innerHTML = '';
+      const head = document.createElement('div'); head.textContent = catGrain === 'week' ? `สัปดาห์ของ ${label(buckets[i])}` : label(buckets[i]);
+      tip.appendChild(head);
+      const rows = vis.filter((sr) => sr.vals[i] > 0).sort((a, b) => b.vals[i] - a.vals[i]);
+      for (const sr of rows) {
+        const row = document.createElement('div'); row.className = 'row';
+        const sw = document.createElement('i'); sw.style.background = sr.color;
+        const nm = document.createElement('span'); nm.textContent = sr.name;
+        const v = document.createElement('span'); v.textContent = fmt.format(sr.vals[i]);
+        row.append(sw, nm, v); tip.appendChild(row);
+      }
+      const tot = document.createElement('div'); tot.className = 'row tot';
+      const t1 = document.createElement('span'); const t2 = document.createElement('span'); t2.textContent = 'รวม';
+      const t3 = document.createElement('span'); t3.textContent = fmt.format(rows.reduce((a, sr) => a + sr.vals[i], 0));
+      tot.append(t1, t2, t3); tip.appendChild(tot);
+      const sx = (cx / W) * r.width, right = sx < r.width / 2;
+      tip.style.left = (right ? sx + 12 : sx - 12) + 'px';
+      tip.style.transform = right ? 'none' : 'translateX(-100%)';
+      tip.hidden = false;
+    };
+    const hide = () => { tip.hidden = true; cross.setAttribute('visibility', 'hidden'); dots.forEach((d) => d.setAttribute('visibility', 'hidden')); };
+    hit.addEventListener('pointermove', (e) => showAt(e.clientX));
+    hit.addEventListener('pointerdown', (e) => showAt(e.clientX));
+    hit.addEventListener('pointerleave', hide);
+    svg.setAttribute('aria-label', `รายจ่ายแต่ละหมวด ราย${catGrain === 'week' ? 'สัปดาห์' : catGrain === 'month' ? 'เดือน' : 'ปี'}: ` +
+      vis.map((sr) => `${sr.name} รวม ${fmt.format(sr.vals.reduce((a, v) => a + v, 0))} บาท`).join(', '));
+  }
+  let catArgs = null;
+  document.querySelectorAll('[data-g]').forEach((b) => {
+    b.onclick = () => { catGrain = b.dataset.g; try { localStorage.setItem('pakorn-catline', catGrain); } catch { /* optional */ } if (catArgs) renderCatLines(...catArgs); };
+  });
+  if (window.ResizeObserver) {
+    let lastW = 0;
+    new ResizeObserver((es) => { const w = Math.round(es[0].contentRect.width); if (w && w !== lastW) { lastW = w; if (catArgs) renderCatLines(...catArgs); } }).observe($('cchart'));
   }
 
   // ---------- month comparison ----------
