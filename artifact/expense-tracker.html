@@ -479,6 +479,7 @@ details.filters[open] summary::after { content: "ซ่อน ▴"; }
       <div class="panel-head">
         <h2><svg class="ic" aria-hidden="true"><use href="#i-format_list_bulleted"></use></svg>รายจ่ายแต่ละหมวด</h2>
         <div class="seg" role="group" aria-label="ความละเอียดของกราฟ">
+          <button type="button" data-g="day" aria-pressed="false">วัน</button>
           <button type="button" data-g="week" aria-pressed="false">สัปดาห์</button>
           <button type="button" data-g="month" aria-pressed="true">เดือน</button>
           <button type="button" data-g="year" aria-pressed="false">ปี</button>
@@ -1191,7 +1192,7 @@ details.filters[open] summary::after { content: "ซ่อน ▴"; }
 
   // ---------- category lines by week / month / year ----------
   let catGrain = 'month';
-  try { const g = localStorage.getItem('pakorn-catline'); if (['week', 'month', 'year'].includes(g)) catGrain = g; } catch { /* default month */ }
+  try { const g = localStorage.getItem('pakorn-catline'); if (['day', 'week', 'month', 'year'].includes(g)) catGrain = g; } catch { /* default month */ }
   const hiddenSeries = new Set();
   const REST_NAME = 'หมวดอื่นๆ';
   const monShort = new Intl.DateTimeFormat('th-TH', { month: 'short', year: '2-digit' });
@@ -1211,7 +1212,14 @@ details.filters[open] summary::after { content: "ซ่อน ▴"; }
     const monthEnd = `${currentMonth}-${String(daysIn(currentMonth)).padStart(2, '0')}`;
     const endIso = monthEnd < today ? monthEnd : today;
     let buckets = [], keyOf, label, note;
-    if (catGrain === 'week') {
+    if (catGrain === 'day') {
+      // Monday to Sunday of the week that holds today (or the last day of the month being viewed)
+      const mon = isoToDate(weekStartIso(endIso));
+      for (let i = 0; i < 7; i++) { const d = new Date(mon); d.setDate(d.getDate() + i); buckets.push(isoOf(d)); }
+      keyOf = (t) => t.date;
+      label = (k) => `${['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'][isoToDate(k).getDay()]} ${Number(k.slice(8))}`;
+      note = `สัปดาห์ ${dateFmt.format(isoToDate(buckets[0]))} – ${dateFmt.format(isoToDate(buckets[6]))} (จันทร์ถึงอาทิตย์) วันที่ยังมาไม่ถึงจะไม่มีเส้น`;
+    } else if (catGrain === 'week') {
       const last = isoToDate(weekStartIso(endIso));
       for (let i = 11; i >= 0; i--) { const d = new Date(last); d.setDate(d.getDate() - 7 * i); buckets.push(isoOf(d)); }
       keyOf = (t) => weekStartIso(t.date);
@@ -1254,10 +1262,11 @@ details.filters[open] summary::after { content: "ซ่อน ▴"; }
     }
     if (!has) return;
     const vis = list.filter((sr) => !hiddenSeries.has(sr.name));
+    const upto = catGrain === 'day' ? buckets.filter((k) => k <= today).length : buckets.length;
     const W = Math.max(box.clientWidth, 260), H = box.clientHeight || 220;
     const M = { l: 50, r: 12, t: 16, b: 26 };
     const pw = W - M.l - M.r, ph = H - M.t - M.b;
-    const vmax = Math.max(1, ...vis.flatMap((sr) => sr.vals));
+    const vmax = Math.max(1, ...vis.flatMap((sr) => sr.vals.slice(0, upto)));
     const stepY = niceStep(vmax), nTicks = Math.max(1, Math.ceil(vmax / stepY)), top = stepY * nTicks;
     const n = buckets.length;
     const x = (i) => M.l + (n === 1 ? pw / 2 : (i / (n - 1)) * pw);
@@ -1274,14 +1283,14 @@ details.filters[open] summary::after { content: "ซ่อน ▴"; }
       el('line', { x1: M.l, x2: W - M.r, y1: yy, y2: yy, class: 'grid-l' });
       el('text', { x: M.l - 6, y: yy + 4, 'text-anchor': 'end', class: 'axis-t' }, int0.format(stepY * k));
     }
-    const every = Math.ceil(n / 6);
+    const every = catGrain === 'day' ? 1 : Math.ceil(n / 6);
     buckets.forEach((k, i) => {
       if ((n - 1 - i) % every) return;  // always label the latest bucket
       el('text', { x: x(i), y: H - 6, 'text-anchor': 'middle', class: 'axis-t' }, label(k));
     });
     for (const sr of vis) {
-      if (n === 1) { el('circle', { cx: x(0), cy: y(sr.vals[0]), r: 5, class: 'cdot', fill: sr.color }); continue; }
-      el('path', { d: sr.vals.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join(' '), class: 'cline', stroke: sr.color });
+      if (n === 1 || upto === 1) { el('circle', { cx: x(0), cy: y(sr.vals[0]), r: 5, class: 'cdot', fill: sr.color }); continue; }
+      el('path', { d: sr.vals.slice(0, upto).map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join(' '), class: 'cline', stroke: sr.color });
     }
     // hover / touch: one crosshair, a dot on every visible line, and a tooltip listing them
     const cross = el('line', { y1: M.t, y2: M.t + ph, class: 'cross', visibility: 'hidden' });
@@ -1290,12 +1299,13 @@ details.filters[open] summary::after { content: "ซ่อน ▴"; }
     const showAt = (clientX) => {
       const r = svg.getBoundingClientRect();
       const px = ((clientX - r.left) / r.width) * W;
-      const i = n === 1 ? 0 : Math.max(0, Math.min(n - 1, Math.round(((px - M.l) / pw) * (n - 1))));
+      const i = n === 1 ? 0 : Math.max(0, Math.min(upto - 1, Math.round(((px - M.l) / pw) * (n - 1))));
       const cx = x(i);
       cross.setAttribute('x1', cx); cross.setAttribute('x2', cx); cross.setAttribute('visibility', 'visible');
       vis.forEach((sr, j) => { dots[j].setAttribute('cx', cx); dots[j].setAttribute('cy', y(sr.vals[i])); dots[j].setAttribute('visibility', 'visible'); });
       tip.innerHTML = '';
-      const head = document.createElement('div'); head.textContent = catGrain === 'week' ? `สัปดาห์ของ ${label(buckets[i])}` : label(buckets[i]);
+      const head = document.createElement('div');
+      head.textContent = catGrain === 'week' ? `สัปดาห์ของ ${label(buckets[i])}` : catGrain === 'day' ? dayFmt.format(isoToDate(buckets[i])) : label(buckets[i]);
       tip.appendChild(head);
       const rows = vis.filter((sr) => sr.vals[i] > 0).sort((a, b) => b.vals[i] - a.vals[i]);
       for (const sr of rows) {
@@ -1318,7 +1328,7 @@ details.filters[open] summary::after { content: "ซ่อน ▴"; }
     hit.addEventListener('pointermove', (e) => showAt(e.clientX));
     hit.addEventListener('pointerdown', (e) => showAt(e.clientX));
     hit.addEventListener('pointerleave', hide);
-    svg.setAttribute('aria-label', `รายจ่ายแต่ละหมวด ราย${catGrain === 'week' ? 'สัปดาห์' : catGrain === 'month' ? 'เดือน' : 'ปี'}: ` +
+    svg.setAttribute('aria-label', `รายจ่ายแต่ละหมวด ราย${({ day: 'วัน', week: 'สัปดาห์', month: 'เดือน', year: 'ปี' })[catGrain]}: ` +
       vis.map((sr) => `${sr.name} รวม ${fmt.format(sr.vals.reduce((a, v) => a + v, 0))} บาท`).join(', '));
   }
   let catArgs = null;
