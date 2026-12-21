@@ -1,0 +1,59 @@
+{
+  "level": 3,
+  "use": "personal",
+  "core": "one-tap shortcuts that open the expense page with a word ready in quick entry: coffee, rice, tea, taxi, shopping, debt, plus open the page",
+  "asked": "a widget to record expenses quickly; looks like the green money app the person liked (green header, rounded cards, colored category icons)",
+  "theme": false,
+  "build": "coins",
+  "things": ["receipt slip", "coin", "price tag", "wallet", "cash register keys", "shop counter bell"],
+  "ideas": [
+    {
+      "name": "Register keys",
+      "body": "deep green ground, a grid of rounded keys, each key a colored icon square and its word, like cash register keys",
+      "holds": "each key opens quick entry with that word; the wide key opens the page",
+      "detail": "no totals, no chart: the widget cannot read the page's data",
+      "own": false,
+      "ground": "#0F7A5C #0B5C48 #FFFFFF #E5F4EE, dark #0A463A",
+      "type": "default",
+      "rows": "no rows: 2 rows of 3 keys in medium, 4 rows in large",
+      "fit": 5,
+      "calm": false
+    },
+    {
+      "name": "Receipt slip",
+      "body": "pale paper card with a torn bottom edge, lines listing the shortcuts like receipt items",
+      "holds": "each line is a link with its category icon",
+      "detail": "no amounts on the slip",
+      "own": false,
+      "ground": "#FBFBF8 #1E2A25 #0F7A5C, dark #1A201D",
+      "type": "default",
+      "rows": "icon, word, chevron",
+      "fit": 3,
+      "calm": false
+    },
+    {
+      "name": "Wallet pocket",
+      "body": "a wallet shape across the top holding the date, category coins below it",
+      "holds": "coins are the shortcuts",
+      "detail": "wallet is a flat shape only",
+      "own": false,
+      "ground": "#12866A #F2A600 #FFFFFF, dark #0A463A",
+      "type": "rounded",
+      "rows": "round coins with icon and word",
+      "fit": 3,
+      "calm": false
+    },
+    {
+      "name": "Plain card",
+      "body": "white card, ink text, green accent on icons only, a list of shortcuts",
+      "holds": "each row a shortcut",
+      "detail": "no shape",
+      "own": false,
+      "ground": "#FFFFFF #17211D #0F7A5C, dark #182019",
+      "type": "default",
+      "rows": "icon, word",
+      "fit": 4,
+      "calm": true
+    }
+  ]
+}

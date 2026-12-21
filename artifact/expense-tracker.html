@@ -1677,6 +1677,23 @@ details.filters[open] summary::after { content: "ซ่อน ▴"; }
   document.querySelectorAll('.tab').forEach((b) => { b.onclick = () => showTab(b.dataset.tab); });
   try { const t = localStorage.getItem('pakorn-tab'); if (t && document.querySelector(`.pane[data-pane="${t}"]`)) showTab(t); } catch { /* start on home */ }
 
+  // keys of the Home Screen widget open the page as #q-<key>: fill quick entry with that word, ready for the amount
+  const WIDGET_WORDS = { coffee: 'กาแฟ', rice: 'ข้าว', tea: 'ชา', taxi: 'แท็กซี่', shop: 'ช้อป', debt: 'หนี้',
+    snack: 'ขนม', water: 'น้ำดื่ม', power: 'ค่าไฟ', fuel: 'น้ำมันรถ', clothes: 'เสื้อผ้า', meds: 'ยา' };
+  function fromHash() {
+    const m = /^#q(?:-([a-z]+))?$/.exec(location.hash || '');
+    if (!m) return;
+    showTab('home');
+    const word = m[1] && WIDGET_WORDS[m[1]];
+    $('quickText').value = word ? word + ' ' : '';
+    $('quickText').scrollIntoView({ block: 'center' });
+    $('quickText').focus();
+    // clear the hash so a reload does not refill the box
+    try { history.replaceState(null, '', location.pathname + location.search); } catch { /* a viewer may refuse; harmless */ }
+  }
+  window.addEventListener('hashchange', fromHash);
+  setTimeout(fromHash, 0);
+
   // shortcut chips fill the quick box with a word, ready for the amount
   [['กาแฟ', 'เครื่องดื่ม'], ['ข้าว', 'อาหาร'], ['ชา', 'เครื่องดื่ม'], ['แท็กซี่', 'เดินทาง'], ['ช้อป', 'ช้อปปิ้ง'], ['หนี้', 'หนี้']].forEach(([word, cat]) => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'qchip';
